@@ -136,6 +136,10 @@ Status: `[ ]` not started · `[~]` in progress · `[x]` done
 
 ## Notes
 
+- **2026-11-29 Writer default:** The frozen 18-pair regression is the reason the writer is the tailor. `TAILOR_PIPELINE=legacy` keeps the previous path. The comparison folder is unchanged. PDF line breaks and the analysis `UNKNOWN` employment type were fixed after that run and are not part of its scores.
+- **2026-11-27 Held-out regression:** The ten-case run is frozen. Seven writer drafts beat production, two were ties, and P018's production analysis failed. `WRITER_ONLY_TAILOR` stays off. The production tailor is unchanged. Not a task yet.
+- **2026-11-27 Held-out comparison prepared:** The four-arm held-out run is ready and has not been sent. A review with nothing blocking is reported as "no blocking findings detected," which is not a certification. P001's food-plant attribution and P011's stored date are diagnostic misses in `benchmarks/editorial/DIAGNOSTIC-MISSES.md` and are not prompt text. Not a task yet.
+- **2026-11-26 Editorial comparison:** The experiment branch now runs production, the writer draft, the reviewed draft, and the direct baseline on the same normalized library. The three-case preview is the first run that can be authorized. The held-out ten stay sealed. No paid call was sent. Not a task yet.
 - **2026-11-19 Admin and tailoring review:** The current app is the main snapshot. Admin is still the placeholder, and the tailoring checks on `bench/write-verify` and `feat/job-questions` have not been reviewed. Not a task yet.
 - **2026-11-18 Find jobs:** A page that searches licensed boards and saves a fitting listing as a normal job is logged in `docs/Feedback.md`. Indeed’s public search API is closed. Not a task yet.
 - **2026-11-15 Offsite tailored resume:** Documents can only add a resume RoleRefine tailored. Uploading one made elsewhere, as the file that was sent, is logged in `docs/Feedback.md`. Not a task yet.

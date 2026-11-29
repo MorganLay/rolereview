@@ -35,6 +35,7 @@ import { lineageText } from "@/features/tailor/canonical";
 import { sameRoleText } from "@/features/tailor/stints";
 import { modelFailure, runStructured } from "@/lib/ai/run";
 import { requireUserForAction } from "@/lib/auth";
+import { tailorPipeline } from "@/lib/env";
 import { db } from "@/lib/db";
 import { fail, ok, type ActionResult } from "@/lib/result";
 
@@ -57,13 +58,15 @@ import {
   revisionRoute,
 } from "./revise";
 import { preferSavedWording, variantPrompt } from "./variants";
-import { applyResumeEdit, preserveUserEdits } from "./content";
+import { applyResumeEdit, preserveUserEdits, preserveUserExclusions } from "./content";
 import { TAILOR_STALE_MS } from "./status";
 import { scoreMatch } from "./score";
 import {
   ResumeContent,
   TailorOptions,
   ValidatedTailorOutput,
+  pageCeiling,
+  type ResumeLengthChoice,
   markResumeSubmittedSchema,
   rateResumeSchema,
   saveResumeContentSchema,
@@ -72,6 +75,16 @@ import {
   tailorResumeSchema,
 } from "./schemas";
 import { validateTailorOutput } from "./validate";
+import {
+  prepareWriterResume,
+  readWriterDraft,
+  withRenderStatus,
+  writerAiOutput,
+  WRITER_UNRESOLVED,
+  writerIncludedLines,
+  writerOutputSchema,
+  writerRequest,
+} from "./writer-draft";
 import { nextVersionNumber, normalizeVersionLabel, versionIsFrozen } from "./version";
 
 const copy = strings.jobs.documents;
@@ -125,9 +138,11 @@ export async function tailorResume(
   const quota = await checkQuota(user, "TAILOR");
   if (!quota.allowed) return fail("QUOTA_EXCEEDED");
 
+  const pipeline = tailorPipeline();
   const options = TailorOptions.parse({
     length: parsed.data.length,
     ...(parsed.data.emphasis ? { emphasis: parsed.data.emphasis } : {}),
+    pipeline,
   });
   const now = new Date();
   const serialized = serializeLibrary(library, now.toISOString());
@@ -149,6 +164,20 @@ export async function tailorResume(
   }
 
   try {
+    if (pipeline === "writer") {
+      return await saveWriterResume({
+        userId: user.id,
+        resumeId,
+        jobId: job.id,
+        posting: job.rawText,
+        analysis: analysis.data,
+        snapshot: serialized.snapshot,
+        length: options.length,
+        savedWording: variantPrompt(serialized.snapshot, savedWordings),
+        sameRole: sameRoleText(serialized.snapshot.entries, serialized.snapshot.takenAt),
+        lineage: lineageText(serialized.snapshot.entries, serialized.snapshot.takenAt),
+      });
+    }
     const result = await runStructured({
       kind: "TAILOR",
       userId: user.id,
@@ -172,7 +201,7 @@ export async function tailorResume(
       refId: resumeId,
     });
     if (!result.ok) {
-      await markFailed(user.id, resumeId, result.code);
+      await markFailed(user.id, resumeId, result.code, "legacy");
       revalidateJob(job.id);
       return fail(modelFailure(result.code));
     }
@@ -414,11 +443,19 @@ export async function tailorResume(
       return true;
     });
     if (!saved) return fail("NOT_FOUND");
+    console.info(
+      JSON.stringify({
+        event: "tailor.legacy",
+        pipeline: "legacy",
+        userId: user.id,
+        resumeId,
+      }),
+    );
     revalidateJob(job.id);
     return ok({ resumeId });
   } catch {
     try {
-      await markFailed(user.id, resumeId, "INTERNAL");
+      await markFailed(user.id, resumeId, "INTERNAL", "legacy");
     } catch {
       return fail("INTERNAL");
     }
@@ -793,6 +830,134 @@ export async function saveResumeContent(
   });
 }
 
+async function saveWriterResume(input: {
+  userId: string;
+  resumeId: string;
+  jobId: string;
+  posting: string;
+  analysis: Parameters<typeof scoreMatch>[0];
+  snapshot: ReturnType<typeof serializeLibrary>["snapshot"];
+  length: ResumeLengthChoice;
+  savedWording: string;
+  sameRole: string;
+  lineage: string;
+}): Promise<ActionResult<TailorResumeResult>> {
+  const policy = input.length === "auto" ? "auto" : input.length;
+  const request = writerRequest({
+    snapshot: input.snapshot,
+    posting: input.posting,
+    policy,
+    savedWording: input.savedWording,
+    sameRole: input.sameRole,
+    lineage: input.lineage,
+  });
+  const result = await runStructured({
+    kind: "TAILOR",
+    userId: input.userId,
+    system: request.system,
+    content: [{ type: "text", text: request.user }],
+    schema: writerOutputSchema,
+    refId: input.resumeId,
+  });
+  if (!result.ok) {
+    await markFailed(input.userId, input.resumeId, result.code, "writer");
+    revalidateJob(input.jobId);
+    return fail(modelFailure(result.code));
+  }
+  const draft = readWriterDraft(result.data);
+  if (!draft) {
+    await markFailed(input.userId, input.resumeId, "AI_FAILED", "writer");
+    revalidateJob(input.jobId);
+    return fail("AI_FAILED");
+  }
+  const prepared = prepareWriterResume(draft, input.snapshot, pageCeiling(input.length));
+  let content = prepared.content;
+  try {
+    const [{ measureContent }, { pdfPlainText }] = await Promise.all([
+      import("../../../benchmarks/editorial/measure"),
+      import("../../../tests/e2e/helpers/pdf-text"),
+    ]);
+    const measured = await measureContent(
+      content,
+      input.snapshot,
+      policy,
+      writerIncludedLines(prepared.draft),
+      pdfPlainText,
+    );
+    content = withRenderStatus(content, measured.textAgrees, measured.missingLines ?? []);
+  } catch {
+    content = withRenderStatus(content, null);
+  }
+  const previous = await db.tailoredResume.findFirst({
+    where: {
+      userId: input.userId,
+      jobId: input.jobId,
+      status: "READY",
+      NOT: { id: input.resumeId },
+    },
+    orderBy: { version: "desc" },
+    select: { content: true, aiOutput: true },
+  });
+  const previousContent = previous ? ResumeContent.safeParse(previous.content) : null;
+  const previousAi = previous ? ValidatedTailorOutput.safeParse(previous.aiOutput) : null;
+  const previousReady = previousContent?.success ? previousContent.data : null;
+  const edited = preserveUserExclusions(
+    preserveUserEdits(
+      content,
+      previousReady,
+      previousAi?.success ? previousAi.data : null,
+    ),
+    previousReady,
+  );
+  const report = scoreMatch(input.analysis, []);
+  const review = edited.review ?? [];
+  const renderChecks = review.filter(
+    (item) => item.reason === "render_mismatch" || item.reason === "render_unchecked",
+  ).length;
+  const openChecks = review.filter(
+    (item) =>
+      (WRITER_UNRESOLVED as readonly string[]).includes(item.reason) &&
+      item.reason !== "render_mismatch" &&
+      item.reason !== "render_unchecked",
+  ).length;
+  console.info(
+    JSON.stringify({
+      event: "tailor.writer",
+      pipeline: "writer",
+      userId: input.userId,
+      resumeId: input.resumeId,
+      openChecks,
+      renderChecks,
+    }),
+  );
+  const saved = await db.$transaction(async (tx) => {
+    const updated = await tx.tailoredResume.updateMany({
+      where: { id: input.resumeId, userId: input.userId, status: "PENDING" },
+      data: {
+        status: "READY",
+        aiOutput: toJson(writerAiOutput(prepared.draft)),
+        content: toJson(edited),
+        matchReport: toJson(report),
+        matchScore: report.score,
+        guardReverts: 0,
+        error: null,
+      },
+    });
+    if (updated.count === 0) return false;
+    await tx.jobEvent.create({
+      data: {
+        userId: input.userId,
+        jobId: input.jobId,
+        type: "RESUME_TAILORED",
+      },
+    });
+    return true;
+  });
+  if (!saved) return fail("NOT_FOUND");
+  revalidateJob(input.jobId);
+  return ok({ resumeId: input.resumeId });
+}
+
 function libraryHasMaterial(library: Library): boolean {
   return library.entries.length > 0 || library.skills.length > 0;
 }
@@ -851,7 +1016,17 @@ async function markFailed(
   userId: string,
   resumeId: string,
   error: string,
+  pipeline: "writer" | "legacy",
 ): Promise<void> {
+  console.info(
+    JSON.stringify({
+      event: "tailor.failed",
+      pipeline,
+      userId,
+      resumeId,
+      code: error,
+    }),
+  );
   await db.tailoredResume.updateMany({
     where: { id: resumeId, userId, status: "PENDING" },
     data: { status: "FAILED", error },

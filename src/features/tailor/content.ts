@@ -19,6 +19,7 @@ import {
   type ContentEntry,
   type MatchReport,
   type ResumeContent,
+  type ResumeReviewItem,
   type ValidatedTailorOutput,
 } from "./schemas";
 
@@ -436,7 +437,7 @@ function buildEntry(
     const guardReverted = (aiBullet?.reverted === true || (!aiBullet && !hasAiOutput && stored.reverted)) && text === original;
     const reverted = text === original && (baseline !== original || guardReverted);
 
-    bullets.push({
+    const bullet: ContentBullet = {
       id: stored.id,
       text,
       included: incoming.included,
@@ -449,12 +450,14 @@ function buildEntry(
       suggestionNote: stored.suggestionNote,
       changeWhat: stored.changeWhat ?? null,
       requirementIds: stored.requirementIds ? [...stored.requirementIds] : [],
-    });
+    };
+    if (rememberedExclusion(stored.included, stored.userExcluded, incoming.included)) {
+      bullet.userExcluded = true;
+    }
+    bullets.push(bullet);
   }
 
-  return {
-    ok: true,
-    entry: {
+  const entry: ContentEntry = {
       ref: snapshotEntry.ref,
       kind: snapshotEntry.kind,
       included: incomingEntry.included,
@@ -468,14 +471,31 @@ function buildEntry(
       ...(storedEntry.displayCurrent !== undefined ? { displayCurrent: storedEntry.displayCurrent } : {}),
       ...(storedEntry.evidenceEntryRefs ? { evidenceEntryRefs: [...storedEntry.evidenceEntryRefs] } : {}),
       bullets,
-    },
   };
+  if (rememberedExclusion(storedEntry.included, storedEntry.userExcluded, incomingEntry.included)) {
+    entry.userExcluded = true;
+  }
+  return {
+    ok: true,
+    entry,
+  };
+}
+
+/** True when this save turns something off, or keeps a turn-off the user already made. */
+function rememberedExclusion(
+  storedIncluded: boolean,
+  storedFlag: boolean | undefined,
+  incomingIncluded: boolean,
+): boolean {
+  if (incomingIncluded) return false;
+  return storedFlag === true || storedIncluded;
 }
 
 /**
  * A new tailor is a new version. Wording the user edited on the previous
- * version is copied onto the same source bullets. Include switches follow
- * the new tailor. The new suggestion stays available beside that wording.
+ * version is copied onto the same library bullet ids. A positional label
+ * such as E1.B1 is not an id. A combined line matches only that same id set.
+ * An ambiguous set is left unchanged. The new suggestion stays available.
  */
 export function preserveUserEdits(
   next: ResumeContent,
@@ -483,18 +503,40 @@ export function preserveUserEdits(
   previousAi: ValidatedTailorOutput | null,
 ): ResumeContent {
   if (!previous) return next;
+  const notes: ResumeReviewItem[] = [];
   const edited = new Map<string, ContentBullet>();
+  const ambiguous = new Set<string>();
   for (const entry of previous.entries) {
     for (const bullet of entry.bullets) {
       if (!bullet.edited) continue;
-      edited.set(editKey(entry.ref, bullet), bullet);
+      const identity = bulletIdentity(entry.ref, bullet);
+      if (identity.kind === "unmapped") {
+        notes.push(carryNote(bullet.text, "edit_unmapped"));
+        continue;
+      }
+      if (edited.has(identity.key) || ambiguous.has(identity.key)) {
+        edited.delete(identity.key);
+        ambiguous.add(identity.key);
+        notes.push(carryNote(bullet.text, "edit_unmapped"));
+        continue;
+      }
+      edited.set(identity.key, bullet);
     }
+  }
+
+  const nextCounts = identityCounts(next);
+  for (const [key, bullet] of [...edited]) {
+    if ((nextCounts.get(key) ?? 0) === 1) continue;
+    notes.push(carryNote(bullet.text, "edit_unmapped"));
+    edited.delete(key);
   }
 
   const entries = next.entries.map((entry) => ({
     ...entry,
     bullets: entry.bullets.map((bullet) => {
-      const kept = edited.get(editKey(entry.ref, bullet));
+      const identity = bulletIdentity(entry.ref, bullet);
+      if (identity.kind !== "key") return bullet;
+      const kept = edited.get(identity.key);
       if (!kept) return bullet;
       if (
         kept.originalText &&
@@ -518,7 +560,99 @@ export function preserveUserEdits(
     ...next,
     summary: preservedSummary(next.summary, previous, previousAi),
     entries,
+    review: mergeNotes(next.review, notes),
   };
+}
+
+/**
+ * Writer-only regeneration. An explicit user exclusion stays off when the
+ * same library bullet or entry id is still present. A credential the draft
+ * restored is turned back off. An exclusion that does not match one line is
+ * reported and does not change a different line.
+ */
+export function preserveUserExclusions(
+  next: ResumeContent,
+  previous: ResumeContent | null,
+): ResumeContent {
+  if (!previous) return next;
+  const notes: ResumeReviewItem[] = [];
+  const excludedBullets = new Map<string, ContentBullet>();
+  const ambiguousBullets = new Set<string>();
+  for (const entry of previous.entries) {
+    for (const bullet of entry.bullets) {
+      if (bullet.userExcluded !== true) continue;
+      const identity = bulletIdentity(entry.ref, bullet);
+      if (identity.kind === "unmapped") {
+        notes.push(carryNote(bullet.text, "exclusion_unmapped"));
+        continue;
+      }
+      if (excludedBullets.has(identity.key) || ambiguousBullets.has(identity.key)) {
+        excludedBullets.delete(identity.key);
+        ambiguousBullets.add(identity.key);
+        notes.push(carryNote(bullet.text, "exclusion_unmapped"));
+        continue;
+      }
+      excludedBullets.set(identity.key, bullet);
+    }
+  }
+  const nextCounts = identityCounts(next);
+  for (const [key, bullet] of [...excludedBullets]) {
+    if ((nextCounts.get(key) ?? 0) === 1) continue;
+    notes.push(carryNote(bullet.text, "exclusion_unmapped"));
+    excludedBullets.delete(key);
+  }
+
+  const excludedEntries = new Map<string, ContentEntry>();
+  const ambiguousEntries = new Set<string>();
+  for (const entry of previous.entries) {
+    if (entry.userExcluded !== true) continue;
+    const identity = entryIdentity(entry);
+    if (identity.kind === "unmapped") {
+      notes.push(carryNote(entry.ref, "exclusion_unmapped"));
+      continue;
+    }
+    if (excludedEntries.has(identity.key) || ambiguousEntries.has(identity.key)) {
+      excludedEntries.delete(identity.key);
+      ambiguousEntries.add(identity.key);
+      notes.push(carryNote(entry.ref, "exclusion_unmapped"));
+      continue;
+    }
+    excludedEntries.set(identity.key, entry);
+  }
+  const entryCounts = new Map<string, number>();
+  for (const entry of next.entries) {
+    const identity = entryIdentity(entry);
+    if (identity.kind !== "key") continue;
+    entryCounts.set(identity.key, (entryCounts.get(identity.key) ?? 0) + 1);
+  }
+  for (const [key, entry] of [...excludedEntries]) {
+    if ((entryCounts.get(key) ?? 0) === 1) continue;
+    notes.push(carryNote(entry.ref, "exclusion_unmapped"));
+    excludedEntries.delete(key);
+  }
+
+  const turnedOff = new Set<string>();
+  const entries = next.entries.map((entry) => {
+    const entryKey = entryIdentity(entry);
+    const entryOff = entryKey.kind === "key" && excludedEntries.has(entryKey.key);
+    const bullets = entry.bullets.map((bullet) => {
+      const identity = bulletIdentity(entry.ref, bullet);
+      const bulletOff = identity.kind === "key" && excludedBullets.has(identity.key);
+      if (!bulletOff) {
+        if (entryOff && bullet.included) turnedOff.add(bullet.id);
+        return entryOff ? { ...bullet, included: false } : bullet;
+      }
+      if (bullet.included) turnedOff.add(bullet.id);
+      return { ...bullet, included: false, userExcluded: true as const };
+    });
+    if (!entryOff) return { ...entry, bullets };
+    return { ...entry, included: false, userExcluded: true as const, bullets };
+  });
+
+  const review = (next.review ?? []).filter(
+    (item) => !(item.reason === "credential_retained" && turnedOff.has(item.ref)),
+  );
+  return { ...next, entries, review: mergeNotes(review, notes) };
 }
 
 function preservedSummary(
@@ -591,14 +725,59 @@ function sourceKey(refs: readonly string[]): string {
   return [...refs].sort().join("\0");
 }
 
-/** Stable bullet ids when the resume has them. Older resumes keep the ref key. */
-function editKey(
+const POSITIONAL_BULLET_REF = /^E\d+\.B\d+$/;
+const POSITIONAL_ENTRY_REF = /^E\d+$/;
+
+/**
+ * Persistent library bullet ids. A stored E1.B1 label is not persistent:
+ * the serializer reassigns it when library order changes.
+ */
+function bulletIdentity(
   entryRef: string,
   bullet: { sourceRefs: readonly string[]; sourceIds?: readonly string[] },
-): string {
-  const ids = (bullet.sourceIds ?? []).filter((id) => id.length > 0);
-  if (ids.length > 0) return `id\0${[...ids].sort().join("\0")}`;
-  return `ref\0${entryRef}\0${sourceKey(bullet.sourceRefs)}`;
+): { kind: "key"; key: string } | { kind: "unmapped" } {
+  const raw = (bullet.sourceIds ?? []).map((id) => id.trim()).filter((id) => id.length > 0);
+  const persistent = raw.filter((id) => !POSITIONAL_BULLET_REF.test(id));
+  if (persistent.length > 0) {
+    return { kind: "key", key: `id\0${[...persistent].sort().join("\0")}` };
+  }
+  if (raw.length > 0 || bullet.sourceRefs.length === 0) return { kind: "unmapped" };
+  return { kind: "key", key: `ref\0${entryRef}\0${sourceKey(bullet.sourceRefs)}` };
+}
+
+function entryIdentity(entry: ContentEntry): { kind: "key"; key: string } | { kind: "unmapped" } {
+  const id = entry.entryId?.trim() ?? "";
+  if (id.length === 0 || POSITIONAL_ENTRY_REF.test(id)) return { kind: "unmapped" };
+  return { kind: "key", key: id };
+}
+
+function identityCounts(content: ResumeContent): Map<string, number> {
+  const counts = new Map<string, number>();
+  for (const entry of content.entries) {
+    for (const bullet of entry.bullets) {
+      const identity = bulletIdentity(entry.ref, bullet);
+      if (identity.kind !== "key") continue;
+      counts.set(identity.key, (counts.get(identity.key) ?? 0) + 1);
+    }
+  }
+  return counts;
+}
+
+function carryNote(ref: string, reason: string): ResumeReviewItem {
+  return {
+    code: "PRESENTATION",
+    severity: "warning",
+    ref: ref.slice(0, 80),
+    reason,
+  };
+}
+
+function mergeNotes(
+  review: readonly ResumeReviewItem[] | undefined,
+  notes: readonly ResumeReviewItem[],
+): ResumeReviewItem[] | undefined {
+  if (notes.length === 0) return review ? [...review] : undefined;
+  return [...(review ?? []), ...notes].slice(0, 80);
 }
 
 function categoryKey(category: string | null): string {

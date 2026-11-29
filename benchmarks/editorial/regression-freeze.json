@@ -1,0 +1,1609 @@
+{
+  "comparison": "writer-regression",
+  "claim": "Regression comparison of cases that already informed development. Not a held-out result.",
+  "caseIds": [
+    "P001-J001",
+    "P002-J004",
+    "P003-J007",
+    "P004-J011",
+    "P005-J014",
+    "P006-J047",
+    "P007-J021",
+    "P008-J024",
+    "P009-J026",
+    "P010-J028",
+    "P011-J052",
+    "P012-J037",
+    "P013-J040",
+    "P014-J055",
+    "P015-J039",
+    "P016-J050",
+    "P017-J043",
+    "P018-J033",
+    "P019-J042",
+    "P020-J044"
+  ],
+  "selection": "One existing pairing for each sourced candidate P001–P020. Ten are the diagnostic pairings. Ten are the pairings from the earlier editorial comparison. They were not chosen by which approach won. S001-J016 and S002-J017 stay offline and out of the win, tie, and loss totals.",
+  "syntheticCases": [
+    "S001-J016",
+    "S002-J017"
+  ],
+  "commit": "dfac5634bdbb6dc8f9e113d0ba4549c01dbbb8b2",
+  "filesSha256": "ce7d0bf816edda1f594d385d7935a28a9f139ba7223d6e2e9971d78d870dbe7d",
+  "promptSha256": "8a4efdcc25ddfc255483ed763d7ddc5e55f6872a2991f831054c7e4c8af7cf79",
+  "models": {
+    "analyze": {
+      "model": "claude-haiku-5-5",
+      "effort": "low",
+      "maxTokens": 4000
+    },
+    "tailor": {
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "maxTokens": 16000
+    }
+  },
+  "sdkRetries": 0,
+  "pagePolicy": "auto",
+  "snapshotDate": "2026-11-12T00:00:00.000Z",
+  "sharedAnalysis": "One Haiku analysis per case, then both arms. Its cost is recorded separately from tailoring. It is not reused from an older result folder.",
+  "previousResume": false,
+  "savedWording": "none",
+  "differences": [
+    "No user row, quota, AiCall, or job event is written.",
+    "Both arms receive one normalized snapshot. The resume is not imported again for either arm.",
+    "The snapshot date is the fixture date used for tenure. There is no previous resume, so neither arm receives edits, exclusions, or saved wording.",
+    "Job analysis is produced once and passed to the production tailor. The writer prompt uses the posting, the library, and the same-role and lineage notes, which is how the signed-in writer path is built. Analysis is not added to that prompt.",
+    "Production uses the fixture job title and company, as a saved job does, and then its repair, editorial, composition, and page-fitting stages.",
+    "The writer path is prepareWriterResume, credential handling, source mapping, and the render check. It does not drop lines to fit the page. Production page fitting can.",
+    "The writer-only flag is not read. Each arm is called directly. SDK retries are turned off on the benchmark client only."
+  ],
+  "scoring": "benchmarks/editorial/REGRESSION-SCORING.md",
+  "failureHandling": "One attempt per stage. A request that is not sent costs 0. Unknown usage is charged at that request's reserved ceiling. Failures stay in the twenty. No second attempt and no prompt change during the run.",
+  "inputCount": "messages.countTokens with the system prompt, user text, JSON schema, and effort. Tailor and repair add 4,000 input tokens for the analysis output cap and 1,000 for the labels around it. Editorial and revise add 16,000 input tokens for the tailor output cap and 1,000 for the labels around the draft.",
+  "alwaysOnUsd": 2.2278515000000003,
+  "hardCapUsd": 18.543965500000002,
+  "maxCalls": 120,
+  "cases": [
+    {
+      "id": "P001-J001",
+      "source": "diagnostic",
+      "snapshotDate": "2026-11-12T00:00:00.000Z",
+      "evidenceSha256": "fb3cdfc2dd874353c1a6fd54d882c258e9d88e7d0f92066fc3de8b1e45781474",
+      "postingSha256": "5bac3addb70830edd6690076ed7134add02e2ba8d0cf0fb9515ac9a564141ba6",
+      "stages": [
+        {
+          "label": "analyze",
+          "model": "haiku",
+          "countedTokens": 6009,
+          "padTokens": 0,
+          "inputTokens": 6009,
+          "planningOutputTokens": 1500,
+          "maxOutputTokens": 4000,
+          "planningUsd": 0.0013509000000000001,
+          "ceilingUsd": 0.0026009
+        },
+        {
+          "label": "tailor",
+          "model": "sonnet",
+          "countedTokens": 11590,
+          "padTokens": 5000,
+          "inputTokens": 16590,
+          "planningOutputTokens": 5000,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.08318,
+          "ceilingUsd": 0.19318
+        },
+        {
+          "label": "repair",
+          "model": "sonnet",
+          "countedTokens": 2003,
+          "padTokens": 5000,
+          "inputTokens": 7003,
+          "planningOutputTokens": 3000,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.044006,
+          "ceilingUsd": 0.174006
+        },
+        {
+          "label": "editorial",
+          "model": "sonnet",
+          "countedTokens": 3396,
+          "padTokens": 17000,
+          "inputTokens": 20396,
+          "planningOutputTokens": 3000,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.070792,
+          "ceilingUsd": 0.200792
+        },
+        {
+          "label": "revise",
+          "model": "sonnet",
+          "countedTokens": 1857,
+          "padTokens": 17000,
+          "inputTokens": 18857,
+          "planningOutputTokens": 3000,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.067714,
+          "ceilingUsd": 0.197714
+        },
+        {
+          "label": "writer",
+          "model": "sonnet",
+          "countedTokens": 7844,
+          "padTokens": 0,
+          "inputTokens": 7844,
+          "planningOutputTokens": 2500,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.040688,
+          "ceilingUsd": 0.175688
+        }
+      ],
+      "alwaysOnUsd": 0.12521890000000002,
+      "ceilingUsd": 0.9439809000000001
+    },
+    {
+      "id": "P002-J004",
+      "source": "earlier-editorial",
+      "snapshotDate": "2026-11-12T00:00:00.000Z",
+      "evidenceSha256": "717abec0f8c27d01634b5582ca0ad69fb5e260dc045df3e30ead7eba2a7a703e",
+      "postingSha256": "1d0e1a553b79c05d5d6ded9d7930b3149c84f230fe00d3cfd23e1029fd27d80b",
+      "stages": [
+        {
+          "label": "analyze",
+          "model": "haiku",
+          "countedTokens": 4052,
+          "padTokens": 0,
+          "inputTokens": 4052,
+          "planningOutputTokens": 1500,
+          "maxOutputTokens": 4000,
+          "planningUsd": 0.0011552,
+          "ceilingUsd": 0.0024051999999999997
+        },
+        {
+          "label": "tailor",
+          "model": "sonnet",
+          "countedTokens": 9709,
+          "padTokens": 5000,
+          "inputTokens": 14709,
+          "planningOutputTokens": 5000,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.079418,
+          "ceilingUsd": 0.189418
+        },
+        {
+          "label": "repair",
+          "model": "sonnet",
+          "countedTokens": 2169,
+          "padTokens": 5000,
+          "inputTokens": 7169,
+          "planningOutputTokens": 3000,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.044338,
+          "ceilingUsd": 0.174338
+        },
+        {
+          "label": "editorial",
+          "model": "sonnet",
+          "countedTokens": 3037,
+          "padTokens": 17000,
+          "inputTokens": 20037,
+          "planningOutputTokens": 3000,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.070074,
+          "ceilingUsd": 0.200074
+        },
+        {
+          "label": "revise",
+          "model": "sonnet",
+          "countedTokens": 1731,
+          "padTokens": 17000,
+          "inputTokens": 18731,
+          "planningOutputTokens": 3000,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.067462,
+          "ceilingUsd": 0.197462
+        },
+        {
+          "label": "writer",
+          "model": "sonnet",
+          "countedTokens": 5292,
+          "padTokens": 0,
+          "inputTokens": 5292,
+          "planningOutputTokens": 2500,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.035584,
+          "ceilingUsd": 0.170584
+        }
+      ],
+      "alwaysOnUsd": 0.11615719999999999,
+      "ceilingUsd": 0.9342812
+    },
+    {
+      "id": "P003-J007",
+      "source": "earlier-editorial",
+      "snapshotDate": "2026-11-12T00:00:00.000Z",
+      "evidenceSha256": "2a9b93ba4f8514dd822ab9a5c2dd7fcf7497379886e781cc6c12b6f7a45261e0",
+      "postingSha256": "04d255f0f38b9477af5e21f3f1152463a26ec6387b203d46365616f7b8d83ee7",
+      "stages": [
+        {
+          "label": "analyze",
+          "model": "haiku",
+          "countedTokens": 3966,
+          "padTokens": 0,
+          "inputTokens": 3966,
+          "planningOutputTokens": 1500,
+          "maxOutputTokens": 4000,
+          "planningUsd": 0.0011466,
+          "ceilingUsd": 0.0023966
+        },
+        {
+          "label": "tailor",
+          "model": "sonnet",
+          "countedTokens": 9062,
+          "padTokens": 5000,
+          "inputTokens": 14062,
+          "planningOutputTokens": 5000,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.078124,
+          "ceilingUsd": 0.188124
+        },
+        {
+          "label": "repair",
+          "model": "sonnet",
+          "countedTokens": 1844,
+          "padTokens": 5000,
+          "inputTokens": 6844,
+          "planningOutputTokens": 3000,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.043688,
+          "ceilingUsd": 0.173688
+        },
+        {
+          "label": "editorial",
+          "model": "sonnet",
+          "countedTokens": 2644,
+          "padTokens": 17000,
+          "inputTokens": 19644,
+          "planningOutputTokens": 3000,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.069288,
+          "ceilingUsd": 0.199288
+        },
+        {
+          "label": "revise",
+          "model": "sonnet",
+          "countedTokens": 1689,
+          "padTokens": 17000,
+          "inputTokens": 18689,
+          "planningOutputTokens": 3000,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.067378,
+          "ceilingUsd": 0.197378
+        },
+        {
+          "label": "writer",
+          "model": "sonnet",
+          "countedTokens": 4646,
+          "padTokens": 0,
+          "inputTokens": 4646,
+          "planningOutputTokens": 2500,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.034292,
+          "ceilingUsd": 0.169292
+        }
+      ],
+      "alwaysOnUsd": 0.1135626,
+      "ceilingUsd": 0.9301666
+    },
+    {
+      "id": "P004-J011",
+      "source": "earlier-editorial",
+      "snapshotDate": "2026-11-12T00:00:00.000Z",
+      "evidenceSha256": "8915208fc9454673d1703d0baa4dd2d660f0413ce122601e80ab322ed60787a5",
+      "postingSha256": "2b0c739154db57b374d5f7fadbc06f7dd85264f69cc39f53c440137d528c122d",
+      "stages": [
+        {
+          "label": "analyze",
+          "model": "haiku",
+          "countedTokens": 3316,
+          "padTokens": 0,
+          "inputTokens": 3316,
+          "planningOutputTokens": 1500,
+          "maxOutputTokens": 4000,
+          "planningUsd": 0.0010815999999999998,
+          "ceilingUsd": 0.0023316
+        },
+        {
+          "label": "tailor",
+          "model": "sonnet",
+          "countedTokens": 8434,
+          "padTokens": 5000,
+          "inputTokens": 13434,
+          "planningOutputTokens": 5000,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.076868,
+          "ceilingUsd": 0.186868
+        },
+        {
+          "label": "repair",
+          "model": "sonnet",
+          "countedTokens": 1650,
+          "padTokens": 5000,
+          "inputTokens": 6650,
+          "planningOutputTokens": 3000,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.0433,
+          "ceilingUsd": 0.1733
+        },
+        {
+          "label": "editorial",
+          "model": "sonnet",
+          "countedTokens": 2614,
+          "padTokens": 17000,
+          "inputTokens": 19614,
+          "planningOutputTokens": 3000,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.069228,
+          "ceilingUsd": 0.199228
+        },
+        {
+          "label": "revise",
+          "model": "sonnet",
+          "countedTokens": 1460,
+          "padTokens": 17000,
+          "inputTokens": 18460,
+          "planningOutputTokens": 3000,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.06692,
+          "ceilingUsd": 0.19692
+        },
+        {
+          "label": "writer",
+          "model": "sonnet",
+          "countedTokens": 4020,
+          "padTokens": 0,
+          "inputTokens": 4020,
+          "planningOutputTokens": 2500,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.03304,
+          "ceilingUsd": 0.16804
+        }
+      ],
+      "alwaysOnUsd": 0.11098960000000001,
+      "ceilingUsd": 0.9266876
+    },
+    {
+      "id": "P005-J014",
+      "source": "earlier-editorial",
+      "snapshotDate": "2026-11-12T00:00:00.000Z",
+      "evidenceSha256": "1ede6ee2f2db1145f4a78093a47dd3bb528b978d7b095bd5d4e10a86e72382ac",
+      "postingSha256": "c4f5164a7ca466f0afe7bc6ad181136930bbc05dd9a73519fc786cd5a1d0481a",
+      "stages": [
+        {
+          "label": "analyze",
+          "model": "haiku",
+          "countedTokens": 3876,
+          "padTokens": 0,
+          "inputTokens": 3876,
+          "planningOutputTokens": 1500,
+          "maxOutputTokens": 4000,
+          "planningUsd": 0.0011376,
+          "ceilingUsd": 0.0023875999999999997
+        },
+        {
+          "label": "tailor",
+          "model": "sonnet",
+          "countedTokens": 9209,
+          "padTokens": 5000,
+          "inputTokens": 14209,
+          "planningOutputTokens": 5000,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.078418,
+          "ceilingUsd": 0.188418
+        },
+        {
+          "label": "repair",
+          "model": "sonnet",
+          "countedTokens": 1757,
+          "padTokens": 5000,
+          "inputTokens": 6757,
+          "planningOutputTokens": 3000,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.043514,
+          "ceilingUsd": 0.173514
+        },
+        {
+          "label": "editorial",
+          "model": "sonnet",
+          "countedTokens": 2910,
+          "padTokens": 17000,
+          "inputTokens": 19910,
+          "planningOutputTokens": 3000,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.06982,
+          "ceilingUsd": 0.19982
+        },
+        {
+          "label": "revise",
+          "model": "sonnet",
+          "countedTokens": 1817,
+          "padTokens": 17000,
+          "inputTokens": 18817,
+          "planningOutputTokens": 3000,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.067634,
+          "ceilingUsd": 0.197634
+        },
+        {
+          "label": "writer",
+          "model": "sonnet",
+          "countedTokens": 4794,
+          "padTokens": 0,
+          "inputTokens": 4794,
+          "planningOutputTokens": 2500,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.034588,
+          "ceilingUsd": 0.169588
+        }
+      ],
+      "alwaysOnUsd": 0.11414360000000001,
+      "ceilingUsd": 0.9313615999999999
+    },
+    {
+      "id": "P006-J047",
+      "source": "diagnostic",
+      "snapshotDate": "2026-11-12T00:00:00.000Z",
+      "evidenceSha256": "efc6b07a5d3982ccb9dec67fe70687bfae7db83bb615b079e6f03cf7ab715047",
+      "postingSha256": "760f3fbc8b02746efeed0557732c5ab6dde9fd2b2169b4f17fb1e910eadc30da",
+      "stages": [
+        {
+          "label": "analyze",
+          "model": "haiku",
+          "countedTokens": 4156,
+          "padTokens": 0,
+          "inputTokens": 4156,
+          "planningOutputTokens": 1500,
+          "maxOutputTokens": 4000,
+          "planningUsd": 0.0011656,
+          "ceilingUsd": 0.0024156
+        },
+        {
+          "label": "tailor",
+          "model": "sonnet",
+          "countedTokens": 9207,
+          "padTokens": 5000,
+          "inputTokens": 14207,
+          "planningOutputTokens": 5000,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.078414,
+          "ceilingUsd": 0.188414
+        },
+        {
+          "label": "repair",
+          "model": "sonnet",
+          "countedTokens": 2102,
+          "padTokens": 5000,
+          "inputTokens": 7102,
+          "planningOutputTokens": 3000,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.044204,
+          "ceilingUsd": 0.174204
+        },
+        {
+          "label": "editorial",
+          "model": "sonnet",
+          "countedTokens": 2404,
+          "padTokens": 17000,
+          "inputTokens": 19404,
+          "planningOutputTokens": 3000,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.068808,
+          "ceilingUsd": 0.198808
+        },
+        {
+          "label": "revise",
+          "model": "sonnet",
+          "countedTokens": 1433,
+          "padTokens": 17000,
+          "inputTokens": 18433,
+          "planningOutputTokens": 3000,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.066866,
+          "ceilingUsd": 0.196866
+        },
+        {
+          "label": "writer",
+          "model": "sonnet",
+          "countedTokens": 4795,
+          "padTokens": 0,
+          "inputTokens": 4795,
+          "planningOutputTokens": 2500,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.03459,
+          "ceilingUsd": 0.16959
+        }
+      ],
+      "alwaysOnUsd": 0.11416960000000001,
+      "ceilingUsd": 0.9302976
+    },
+    {
+      "id": "P007-J021",
+      "source": "earlier-editorial",
+      "snapshotDate": "2026-11-12T00:00:00.000Z",
+      "evidenceSha256": "0edc65a8d2032ac24a74412c6e1371d7fdf47be47398c0363528145368defa01",
+      "postingSha256": "a82c9eb06cbe292b6c91bc32b83d6c0a95ffa464fc2aba033ed808899b1231fd",
+      "stages": [
+        {
+          "label": "analyze",
+          "model": "haiku",
+          "countedTokens": 3652,
+          "padTokens": 0,
+          "inputTokens": 3652,
+          "planningOutputTokens": 1500,
+          "maxOutputTokens": 4000,
+          "planningUsd": 0.0011152,
+          "ceilingUsd": 0.0023652
+        },
+        {
+          "label": "tailor",
+          "model": "sonnet",
+          "countedTokens": 8571,
+          "padTokens": 5000,
+          "inputTokens": 13571,
+          "planningOutputTokens": 5000,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.077142,
+          "ceilingUsd": 0.187142
+        },
+        {
+          "label": "repair",
+          "model": "sonnet",
+          "countedTokens": 1977,
+          "padTokens": 5000,
+          "inputTokens": 6977,
+          "planningOutputTokens": 3000,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.043954,
+          "ceilingUsd": 0.173954
+        },
+        {
+          "label": "editorial",
+          "model": "sonnet",
+          "countedTokens": 2397,
+          "padTokens": 17000,
+          "inputTokens": 19397,
+          "planningOutputTokens": 3000,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.068794,
+          "ceilingUsd": 0.198794
+        },
+        {
+          "label": "revise",
+          "model": "sonnet",
+          "countedTokens": 1344,
+          "padTokens": 17000,
+          "inputTokens": 18344,
+          "planningOutputTokens": 3000,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.066688,
+          "ceilingUsd": 0.196688
+        },
+        {
+          "label": "writer",
+          "model": "sonnet",
+          "countedTokens": 4156,
+          "padTokens": 0,
+          "inputTokens": 4156,
+          "planningOutputTokens": 2500,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.033312,
+          "ceilingUsd": 0.168312
+        }
+      ],
+      "alwaysOnUsd": 0.11156920000000001,
+      "ceilingUsd": 0.9272552000000001
+    },
+    {
+      "id": "P008-J024",
+      "source": "diagnostic",
+      "snapshotDate": "2026-11-12T00:00:00.000Z",
+      "evidenceSha256": "141bcb449e6c4a88ea241878abf8da0f7be258e82132a714740f1df8506d94e3",
+      "postingSha256": "9befca4e7304a2f78208ffee464d0535d98f22632efe9c2bd2610091e4234e47",
+      "stages": [
+        {
+          "label": "analyze",
+          "model": "haiku",
+          "countedTokens": 3362,
+          "padTokens": 0,
+          "inputTokens": 3362,
+          "planningOutputTokens": 1500,
+          "maxOutputTokens": 4000,
+          "planningUsd": 0.0010862,
+          "ceilingUsd": 0.0023361999999999996
+        },
+        {
+          "label": "tailor",
+          "model": "sonnet",
+          "countedTokens": 8212,
+          "padTokens": 5000,
+          "inputTokens": 13212,
+          "planningOutputTokens": 5000,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.076424,
+          "ceilingUsd": 0.186424
+        },
+        {
+          "label": "repair",
+          "model": "sonnet",
+          "countedTokens": 1933,
+          "padTokens": 5000,
+          "inputTokens": 6933,
+          "planningOutputTokens": 3000,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.043866,
+          "ceilingUsd": 0.173866
+        },
+        {
+          "label": "editorial",
+          "model": "sonnet",
+          "countedTokens": 2326,
+          "padTokens": 17000,
+          "inputTokens": 19326,
+          "planningOutputTokens": 3000,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.068652,
+          "ceilingUsd": 0.198652
+        },
+        {
+          "label": "revise",
+          "model": "sonnet",
+          "countedTokens": 1328,
+          "padTokens": 17000,
+          "inputTokens": 18328,
+          "planningOutputTokens": 3000,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.066656,
+          "ceilingUsd": 0.196656
+        },
+        {
+          "label": "writer",
+          "model": "sonnet",
+          "countedTokens": 3793,
+          "padTokens": 0,
+          "inputTokens": 3793,
+          "planningOutputTokens": 2500,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.032586,
+          "ceilingUsd": 0.167586
+        }
+      ],
+      "alwaysOnUsd": 0.1100962,
+      "ceilingUsd": 0.9255202
+    },
+    {
+      "id": "P009-J026",
+      "source": "earlier-editorial",
+      "snapshotDate": "2026-11-12T00:00:00.000Z",
+      "evidenceSha256": "a1d381d8f9901d3d3a73a616881fc1d3fe59fc9441740ce4bf1c35c9179a6fe2",
+      "postingSha256": "80ae52a68bc0768ff738cb43b028f07fa254946a231b416484ecaa8f69fb60f8",
+      "stages": [
+        {
+          "label": "analyze",
+          "model": "haiku",
+          "countedTokens": 3708,
+          "padTokens": 0,
+          "inputTokens": 3708,
+          "planningOutputTokens": 1500,
+          "maxOutputTokens": 4000,
+          "planningUsd": 0.0011208,
+          "ceilingUsd": 0.0023708
+        },
+        {
+          "label": "tailor",
+          "model": "sonnet",
+          "countedTokens": 8354,
+          "padTokens": 5000,
+          "inputTokens": 13354,
+          "planningOutputTokens": 5000,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.076708,
+          "ceilingUsd": 0.186708
+        },
+        {
+          "label": "repair",
+          "model": "sonnet",
+          "countedTokens": 1870,
+          "padTokens": 5000,
+          "inputTokens": 6870,
+          "planningOutputTokens": 3000,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.04374,
+          "ceilingUsd": 0.17374
+        },
+        {
+          "label": "editorial",
+          "model": "sonnet",
+          "countedTokens": 2185,
+          "padTokens": 17000,
+          "inputTokens": 19185,
+          "planningOutputTokens": 3000,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.06837,
+          "ceilingUsd": 0.19837
+        },
+        {
+          "label": "revise",
+          "model": "sonnet",
+          "countedTokens": 1262,
+          "padTokens": 17000,
+          "inputTokens": 18262,
+          "planningOutputTokens": 3000,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.066524,
+          "ceilingUsd": 0.196524
+        },
+        {
+          "label": "writer",
+          "model": "sonnet",
+          "countedTokens": 3934,
+          "padTokens": 0,
+          "inputTokens": 3934,
+          "planningOutputTokens": 2500,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.032868,
+          "ceilingUsd": 0.167868
+        }
+      ],
+      "alwaysOnUsd": 0.11069680000000001,
+      "ceilingUsd": 0.9255808000000001
+    },
+    {
+      "id": "P010-J028",
+      "source": "diagnostic",
+      "snapshotDate": "2026-11-12T00:00:00.000Z",
+      "evidenceSha256": "e0b568aae1dc6677596e962db5ad7ab45d9e7857eb979807ce6a68d6c64958c0",
+      "postingSha256": "28cadf6e072f41cc6a0f0f264c65cc136110f29f582c76d7ddd4be0fc5237db2",
+      "stages": [
+        {
+          "label": "analyze",
+          "model": "haiku",
+          "countedTokens": 2736,
+          "padTokens": 0,
+          "inputTokens": 2736,
+          "planningOutputTokens": 1500,
+          "maxOutputTokens": 4000,
+          "planningUsd": 0.0010236,
+          "ceilingUsd": 0.0022735999999999998
+        },
+        {
+          "label": "tailor",
+          "model": "sonnet",
+          "countedTokens": 7925,
+          "padTokens": 5000,
+          "inputTokens": 12925,
+          "planningOutputTokens": 5000,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.07585,
+          "ceilingUsd": 0.18585
+        },
+        {
+          "label": "repair",
+          "model": "sonnet",
+          "countedTokens": 2064,
+          "padTokens": 5000,
+          "inputTokens": 7064,
+          "planningOutputTokens": 3000,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.044128,
+          "ceilingUsd": 0.174128
+        },
+        {
+          "label": "editorial",
+          "model": "sonnet",
+          "countedTokens": 2414,
+          "padTokens": 17000,
+          "inputTokens": 19414,
+          "planningOutputTokens": 3000,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.068828,
+          "ceilingUsd": 0.198828
+        },
+        {
+          "label": "revise",
+          "model": "sonnet",
+          "countedTokens": 1470,
+          "padTokens": 17000,
+          "inputTokens": 18470,
+          "planningOutputTokens": 3000,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.06694,
+          "ceilingUsd": 0.19694
+        },
+        {
+          "label": "writer",
+          "model": "sonnet",
+          "countedTokens": 3499,
+          "padTokens": 0,
+          "inputTokens": 3499,
+          "planningOutputTokens": 2500,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.031998,
+          "ceilingUsd": 0.166998
+        }
+      ],
+      "alwaysOnUsd": 0.1088716,
+      "ceilingUsd": 0.9250176
+    },
+    {
+      "id": "P011-J052",
+      "source": "diagnostic",
+      "snapshotDate": "2026-11-12T00:00:00.000Z",
+      "evidenceSha256": "0440ce2eb2c73a77013efd1a30822f11e6c875a2745d1ece5a1e771a27edd7c1",
+      "postingSha256": "3d1c006787a1040e1fb0b7426191ad85a96da900b7594859e8b2f9d993c7d12a",
+      "stages": [
+        {
+          "label": "analyze",
+          "model": "haiku",
+          "countedTokens": 2736,
+          "padTokens": 0,
+          "inputTokens": 2736,
+          "planningOutputTokens": 1500,
+          "maxOutputTokens": 4000,
+          "planningUsd": 0.0010236,
+          "ceilingUsd": 0.0022735999999999998
+        },
+        {
+          "label": "tailor",
+          "model": "sonnet",
+          "countedTokens": 7458,
+          "padTokens": 5000,
+          "inputTokens": 12458,
+          "planningOutputTokens": 5000,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.074916,
+          "ceilingUsd": 0.184916
+        },
+        {
+          "label": "repair",
+          "model": "sonnet",
+          "countedTokens": 2246,
+          "padTokens": 5000,
+          "inputTokens": 7246,
+          "planningOutputTokens": 3000,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.044492,
+          "ceilingUsd": 0.174492
+        },
+        {
+          "label": "editorial",
+          "model": "sonnet",
+          "countedTokens": 2241,
+          "padTokens": 17000,
+          "inputTokens": 19241,
+          "planningOutputTokens": 3000,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.068482,
+          "ceilingUsd": 0.198482
+        },
+        {
+          "label": "revise",
+          "model": "sonnet",
+          "countedTokens": 1453,
+          "padTokens": 17000,
+          "inputTokens": 18453,
+          "planningOutputTokens": 3000,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.066906,
+          "ceilingUsd": 0.196906
+        },
+        {
+          "label": "writer",
+          "model": "sonnet",
+          "countedTokens": 3032,
+          "padTokens": 0,
+          "inputTokens": 3032,
+          "planningOutputTokens": 2500,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.031064,
+          "ceilingUsd": 0.166064
+        }
+      ],
+      "alwaysOnUsd": 0.1070036,
+      "ceilingUsd": 0.9231336
+    },
+    {
+      "id": "P012-J037",
+      "source": "diagnostic",
+      "snapshotDate": "2026-11-12T00:00:00.000Z",
+      "evidenceSha256": "d5f0a5271a695a4e50798af7e1687b986f851baaeac6ac25081d78bb42c8cd78",
+      "postingSha256": "bca08d1df99d903332a5e40c72544bfd4bd18d028232f414b9628b2850589e6e",
+      "stages": [
+        {
+          "label": "analyze",
+          "model": "haiku",
+          "countedTokens": 3332,
+          "padTokens": 0,
+          "inputTokens": 3332,
+          "planningOutputTokens": 1500,
+          "maxOutputTokens": 4000,
+          "planningUsd": 0.0010832,
+          "ceilingUsd": 0.0023331999999999997
+        },
+        {
+          "label": "tailor",
+          "model": "sonnet",
+          "countedTokens": 8045,
+          "padTokens": 5000,
+          "inputTokens": 13045,
+          "planningOutputTokens": 5000,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.07609,
+          "ceilingUsd": 0.18609
+        },
+        {
+          "label": "repair",
+          "model": "sonnet",
+          "countedTokens": 1738,
+          "padTokens": 5000,
+          "inputTokens": 6738,
+          "planningOutputTokens": 3000,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.043476,
+          "ceilingUsd": 0.173476
+        },
+        {
+          "label": "editorial",
+          "model": "sonnet",
+          "countedTokens": 2242,
+          "padTokens": 17000,
+          "inputTokens": 19242,
+          "planningOutputTokens": 3000,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.068484,
+          "ceilingUsd": 0.198484
+        },
+        {
+          "label": "revise",
+          "model": "sonnet",
+          "countedTokens": 1335,
+          "padTokens": 17000,
+          "inputTokens": 18335,
+          "planningOutputTokens": 3000,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.06667,
+          "ceilingUsd": 0.19667
+        },
+        {
+          "label": "writer",
+          "model": "sonnet",
+          "countedTokens": 3603,
+          "padTokens": 0,
+          "inputTokens": 3603,
+          "planningOutputTokens": 2500,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.032206,
+          "ceilingUsd": 0.167206
+        }
+      ],
+      "alwaysOnUsd": 0.10937920000000001,
+      "ceilingUsd": 0.9242592
+    },
+    {
+      "id": "P013-J040",
+      "source": "diagnostic",
+      "snapshotDate": "2026-11-12T00:00:00.000Z",
+      "evidenceSha256": "03d444839bb96bb378a58ffd1a2c654b9818684028cd877c42188e71f45b6275",
+      "postingSha256": "12105e3e38ef6483b3256cf29ee78d7b42e4d7829f1f9cb2e67cc42aaa9aeea1",
+      "stages": [
+        {
+          "label": "analyze",
+          "model": "haiku",
+          "countedTokens": 3684,
+          "padTokens": 0,
+          "inputTokens": 3684,
+          "planningOutputTokens": 1500,
+          "maxOutputTokens": 4000,
+          "planningUsd": 0.0011184,
+          "ceilingUsd": 0.0023684
+        },
+        {
+          "label": "tailor",
+          "model": "sonnet",
+          "countedTokens": 8709,
+          "padTokens": 5000,
+          "inputTokens": 13709,
+          "planningOutputTokens": 5000,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.077418,
+          "ceilingUsd": 0.187418
+        },
+        {
+          "label": "repair",
+          "model": "sonnet",
+          "countedTokens": 1838,
+          "padTokens": 5000,
+          "inputTokens": 6838,
+          "planningOutputTokens": 3000,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.043676,
+          "ceilingUsd": 0.173676
+        },
+        {
+          "label": "editorial",
+          "model": "sonnet",
+          "countedTokens": 2500,
+          "padTokens": 17000,
+          "inputTokens": 19500,
+          "planningOutputTokens": 3000,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.069,
+          "ceilingUsd": 0.199
+        },
+        {
+          "label": "revise",
+          "model": "sonnet",
+          "countedTokens": 1428,
+          "padTokens": 17000,
+          "inputTokens": 18428,
+          "planningOutputTokens": 3000,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.066856,
+          "ceilingUsd": 0.196856
+        },
+        {
+          "label": "writer",
+          "model": "sonnet",
+          "countedTokens": 4291,
+          "padTokens": 0,
+          "inputTokens": 4291,
+          "planningOutputTokens": 2500,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.033582,
+          "ceilingUsd": 0.168582
+        }
+      ],
+      "alwaysOnUsd": 0.11211840000000001,
+      "ceilingUsd": 0.9279004000000001
+    },
+    {
+      "id": "P014-J055",
+      "source": "diagnostic",
+      "snapshotDate": "2026-11-12T00:00:00.000Z",
+      "evidenceSha256": "eaec4dd4682d5d43c9e5c16384d4cb1561f6cb67962779461727a4fb0734e100",
+      "postingSha256": "1aae8a2ece47edc18560bc55dab7dfae0b63f73eef4396dd632a7a16ae4233cd",
+      "stages": [
+        {
+          "label": "analyze",
+          "model": "haiku",
+          "countedTokens": 3571,
+          "padTokens": 0,
+          "inputTokens": 3571,
+          "planningOutputTokens": 1500,
+          "maxOutputTokens": 4000,
+          "planningUsd": 0.0011071,
+          "ceilingUsd": 0.0023571
+        },
+        {
+          "label": "tailor",
+          "model": "sonnet",
+          "countedTokens": 8367,
+          "padTokens": 5000,
+          "inputTokens": 13367,
+          "planningOutputTokens": 5000,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.076734,
+          "ceilingUsd": 0.186734
+        },
+        {
+          "label": "repair",
+          "model": "sonnet",
+          "countedTokens": 2199,
+          "padTokens": 5000,
+          "inputTokens": 7199,
+          "planningOutputTokens": 3000,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.044398,
+          "ceilingUsd": 0.174398
+        },
+        {
+          "label": "editorial",
+          "model": "sonnet",
+          "countedTokens": 2205,
+          "padTokens": 17000,
+          "inputTokens": 19205,
+          "planningOutputTokens": 3000,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.06841,
+          "ceilingUsd": 0.19841
+        },
+        {
+          "label": "revise",
+          "model": "sonnet",
+          "countedTokens": 1411,
+          "padTokens": 17000,
+          "inputTokens": 18411,
+          "planningOutputTokens": 3000,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.066822,
+          "ceilingUsd": 0.196822
+        },
+        {
+          "label": "writer",
+          "model": "sonnet",
+          "countedTokens": 3952,
+          "padTokens": 0,
+          "inputTokens": 3952,
+          "planningOutputTokens": 2500,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.032904,
+          "ceilingUsd": 0.167904
+        }
+      ],
+      "alwaysOnUsd": 0.1107451,
+      "ceilingUsd": 0.9266251000000001
+    },
+    {
+      "id": "P015-J039",
+      "source": "earlier-editorial",
+      "snapshotDate": "2026-11-12T00:00:00.000Z",
+      "evidenceSha256": "b478ace624ad739c4970d6deb766ef1b282c8e025da1da0c7a6b6a8ebed07b4d",
+      "postingSha256": "5cb310164a22f4afa5f86f7e640fb250f4a2be82fce776df0d7ef18e9ccb3d5b",
+      "stages": [
+        {
+          "label": "analyze",
+          "model": "haiku",
+          "countedTokens": 3690,
+          "padTokens": 0,
+          "inputTokens": 3690,
+          "planningOutputTokens": 1500,
+          "maxOutputTokens": 4000,
+          "planningUsd": 0.001119,
+          "ceilingUsd": 0.002369
+        },
+        {
+          "label": "tailor",
+          "model": "sonnet",
+          "countedTokens": 8007,
+          "padTokens": 5000,
+          "inputTokens": 13007,
+          "planningOutputTokens": 5000,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.076014,
+          "ceilingUsd": 0.186014
+        },
+        {
+          "label": "repair",
+          "model": "sonnet",
+          "countedTokens": 1813,
+          "padTokens": 5000,
+          "inputTokens": 6813,
+          "planningOutputTokens": 3000,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.043626,
+          "ceilingUsd": 0.173626
+        },
+        {
+          "label": "editorial",
+          "model": "sonnet",
+          "countedTokens": 1916,
+          "padTokens": 17000,
+          "inputTokens": 18916,
+          "planningOutputTokens": 3000,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.067832,
+          "ceilingUsd": 0.197832
+        },
+        {
+          "label": "revise",
+          "model": "sonnet",
+          "countedTokens": 1226,
+          "padTokens": 17000,
+          "inputTokens": 18226,
+          "planningOutputTokens": 3000,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.066452,
+          "ceilingUsd": 0.196452
+        },
+        {
+          "label": "writer",
+          "model": "sonnet",
+          "countedTokens": 3582,
+          "padTokens": 0,
+          "inputTokens": 3582,
+          "planningOutputTokens": 2500,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.032164,
+          "ceilingUsd": 0.167164
+        }
+      ],
+      "alwaysOnUsd": 0.10929699999999999,
+      "ceilingUsd": 0.923457
+    },
+    {
+      "id": "P016-J050",
+      "source": "diagnostic",
+      "snapshotDate": "2026-11-12T00:00:00.000Z",
+      "evidenceSha256": "9e265c5316588a227ba00e77ed16e0f49bbf2f86f37c1788c90cdcd1a2702e68",
+      "postingSha256": "1f76246abc934fee3eeebf340775d9f0f69d1d53a43144486f0b7a8007246892",
+      "stages": [
+        {
+          "label": "analyze",
+          "model": "haiku",
+          "countedTokens": 3064,
+          "padTokens": 0,
+          "inputTokens": 3064,
+          "planningOutputTokens": 1500,
+          "maxOutputTokens": 4000,
+          "planningUsd": 0.0010564,
+          "ceilingUsd": 0.0023064
+        },
+        {
+          "label": "tailor",
+          "model": "sonnet",
+          "countedTokens": 7529,
+          "padTokens": 5000,
+          "inputTokens": 12529,
+          "planningOutputTokens": 5000,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.075058,
+          "ceilingUsd": 0.185058
+        },
+        {
+          "label": "repair",
+          "model": "sonnet",
+          "countedTokens": 2197,
+          "padTokens": 5000,
+          "inputTokens": 7197,
+          "planningOutputTokens": 3000,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.044394,
+          "ceilingUsd": 0.174394
+        },
+        {
+          "label": "editorial",
+          "model": "sonnet",
+          "countedTokens": 1986,
+          "padTokens": 17000,
+          "inputTokens": 18986,
+          "planningOutputTokens": 3000,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.067972,
+          "ceilingUsd": 0.197972
+        },
+        {
+          "label": "revise",
+          "model": "sonnet",
+          "countedTokens": 1294,
+          "padTokens": 17000,
+          "inputTokens": 18294,
+          "planningOutputTokens": 3000,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.066588,
+          "ceilingUsd": 0.196588
+        },
+        {
+          "label": "writer",
+          "model": "sonnet",
+          "countedTokens": 3110,
+          "padTokens": 0,
+          "inputTokens": 3110,
+          "planningOutputTokens": 2500,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.03122,
+          "ceilingUsd": 0.16622
+        }
+      ],
+      "alwaysOnUsd": 0.1073344,
+      "ceilingUsd": 0.9225384
+    },
+    {
+      "id": "P017-J043",
+      "source": "diagnostic",
+      "snapshotDate": "2026-11-12T00:00:00.000Z",
+      "evidenceSha256": "342e523d15dd40c4f990bbd16aa59a4d2cf29a153a57b7f722a05f91415c0225",
+      "postingSha256": "9d9114bfea752712f0f570018bc905bb23b1d9f264d1e3d0629507bb8c038480",
+      "stages": [
+        {
+          "label": "analyze",
+          "model": "haiku",
+          "countedTokens": 3209,
+          "padTokens": 0,
+          "inputTokens": 3209,
+          "planningOutputTokens": 1500,
+          "maxOutputTokens": 4000,
+          "planningUsd": 0.0010709,
+          "ceilingUsd": 0.0023209000000000003
+        },
+        {
+          "label": "tailor",
+          "model": "sonnet",
+          "countedTokens": 7994,
+          "padTokens": 5000,
+          "inputTokens": 12994,
+          "planningOutputTokens": 5000,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.075988,
+          "ceilingUsd": 0.185988
+        },
+        {
+          "label": "repair",
+          "model": "sonnet",
+          "countedTokens": 1848,
+          "padTokens": 5000,
+          "inputTokens": 6848,
+          "planningOutputTokens": 3000,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.043696,
+          "ceilingUsd": 0.173696
+        },
+        {
+          "label": "editorial",
+          "model": "sonnet",
+          "countedTokens": 2175,
+          "padTokens": 17000,
+          "inputTokens": 19175,
+          "planningOutputTokens": 3000,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.06835,
+          "ceilingUsd": 0.19835
+        },
+        {
+          "label": "revise",
+          "model": "sonnet",
+          "countedTokens": 1303,
+          "padTokens": 17000,
+          "inputTokens": 18303,
+          "planningOutputTokens": 3000,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.066606,
+          "ceilingUsd": 0.196606
+        },
+        {
+          "label": "writer",
+          "model": "sonnet",
+          "countedTokens": 3582,
+          "padTokens": 0,
+          "inputTokens": 3582,
+          "planningOutputTokens": 2500,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.032164,
+          "ceilingUsd": 0.167164
+        }
+      ],
+      "alwaysOnUsd": 0.1092229,
+      "ceilingUsd": 0.9241248999999999
+    },
+    {
+      "id": "P018-J033",
+      "source": "earlier-editorial",
+      "snapshotDate": "2026-11-12T00:00:00.000Z",
+      "evidenceSha256": "7ddbf51713e7c3f6d8258eac4d3c533e7a94bcff26f6f9a09f78335cf71ff7a0",
+      "postingSha256": "b234c5dab2acb23287cc0d55198b899e48bce316723844702ca8227ad6115fcc",
+      "stages": [
+        {
+          "label": "analyze",
+          "model": "haiku",
+          "countedTokens": 2949,
+          "padTokens": 0,
+          "inputTokens": 2949,
+          "planningOutputTokens": 1500,
+          "maxOutputTokens": 4000,
+          "planningUsd": 0.0010449,
+          "ceilingUsd": 0.0022949
+        },
+        {
+          "label": "tailor",
+          "model": "sonnet",
+          "countedTokens": 7309,
+          "padTokens": 5000,
+          "inputTokens": 12309,
+          "planningOutputTokens": 5000,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.074618,
+          "ceilingUsd": 0.184618
+        },
+        {
+          "label": "repair",
+          "model": "sonnet",
+          "countedTokens": 1942,
+          "padTokens": 5000,
+          "inputTokens": 6942,
+          "planningOutputTokens": 3000,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.043884,
+          "ceilingUsd": 0.173884
+        },
+        {
+          "label": "editorial",
+          "model": "sonnet",
+          "countedTokens": 1944,
+          "padTokens": 17000,
+          "inputTokens": 18944,
+          "planningOutputTokens": 3000,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.067888,
+          "ceilingUsd": 0.197888
+        },
+        {
+          "label": "revise",
+          "model": "sonnet",
+          "countedTokens": 1184,
+          "padTokens": 17000,
+          "inputTokens": 18184,
+          "planningOutputTokens": 3000,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.066368,
+          "ceilingUsd": 0.196368
+        },
+        {
+          "label": "writer",
+          "model": "sonnet",
+          "countedTokens": 2899,
+          "padTokens": 0,
+          "inputTokens": 2899,
+          "planningOutputTokens": 2500,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.030798,
+          "ceilingUsd": 0.165798
+        }
+      ],
+      "alwaysOnUsd": 0.1064609,
+      "ceilingUsd": 0.9208509
+    },
+    {
+      "id": "P019-J042",
+      "source": "earlier-editorial",
+      "snapshotDate": "2026-11-12T00:00:00.000Z",
+      "evidenceSha256": "2d880d1148f14c8596cdb9d8cce3c90d5036fcd7a7e41d2eff29a722bf1ee3b5",
+      "postingSha256": "3fd2def44c42dd25b23dc905f61b769bdce1a55242d53e82638b04498bc60d05",
+      "stages": [
+        {
+          "label": "analyze",
+          "model": "haiku",
+          "countedTokens": 4468,
+          "padTokens": 0,
+          "inputTokens": 4468,
+          "planningOutputTokens": 1500,
+          "maxOutputTokens": 4000,
+          "planningUsd": 0.0011968,
+          "ceilingUsd": 0.0024468000000000003
+        },
+        {
+          "label": "tailor",
+          "model": "sonnet",
+          "countedTokens": 9057,
+          "padTokens": 5000,
+          "inputTokens": 14057,
+          "planningOutputTokens": 5000,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.078114,
+          "ceilingUsd": 0.188114
+        },
+        {
+          "label": "repair",
+          "model": "sonnet",
+          "countedTokens": 1661,
+          "padTokens": 5000,
+          "inputTokens": 6661,
+          "planningOutputTokens": 3000,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.043322,
+          "ceilingUsd": 0.173322
+        },
+        {
+          "label": "editorial",
+          "model": "sonnet",
+          "countedTokens": 2142,
+          "padTokens": 17000,
+          "inputTokens": 19142,
+          "planningOutputTokens": 3000,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.068284,
+          "ceilingUsd": 0.198284
+        },
+        {
+          "label": "revise",
+          "model": "sonnet",
+          "countedTokens": 1250,
+          "padTokens": 17000,
+          "inputTokens": 18250,
+          "planningOutputTokens": 3000,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.0665,
+          "ceilingUsd": 0.1965
+        },
+        {
+          "label": "writer",
+          "model": "sonnet",
+          "countedTokens": 4636,
+          "padTokens": 0,
+          "inputTokens": 4636,
+          "planningOutputTokens": 2500,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.034272,
+          "ceilingUsd": 0.169272
+        }
+      ],
+      "alwaysOnUsd": 0.1135828,
+      "ceilingUsd": 0.9279388
+    },
+    {
+      "id": "P020-J044",
+      "source": "earlier-editorial",
+      "snapshotDate": "2026-11-12T00:00:00.000Z",
+      "evidenceSha256": "500b0d62ec79e3e37931645a77c566a4fbd6fe6cfbd38a039114088264d91b0f",
+      "postingSha256": "c1ac95ab7734fbfc644809b878ab4c3bdc6cae9b6ddf07bba1f7d9d1c5d4d896",
+      "stages": [
+        {
+          "label": "analyze",
+          "model": "haiku",
+          "countedTokens": 2759,
+          "padTokens": 0,
+          "inputTokens": 2759,
+          "planningOutputTokens": 1500,
+          "maxOutputTokens": 4000,
+          "planningUsd": 0.0010259000000000002,
+          "ceilingUsd": 0.0022759
+        },
+        {
+          "label": "tailor",
+          "model": "sonnet",
+          "countedTokens": 7512,
+          "padTokens": 5000,
+          "inputTokens": 12512,
+          "planningOutputTokens": 5000,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.075024,
+          "ceilingUsd": 0.185024
+        },
+        {
+          "label": "repair",
+          "model": "sonnet",
+          "countedTokens": 2029,
+          "padTokens": 5000,
+          "inputTokens": 7029,
+          "planningOutputTokens": 3000,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.044058,
+          "ceilingUsd": 0.174058
+        },
+        {
+          "label": "editorial",
+          "model": "sonnet",
+          "countedTokens": 2324,
+          "padTokens": 17000,
+          "inputTokens": 19324,
+          "planningOutputTokens": 3000,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.068648,
+          "ceilingUsd": 0.198648
+        },
+        {
+          "label": "revise",
+          "model": "sonnet",
+          "countedTokens": 1400,
+          "padTokens": 17000,
+          "inputTokens": 18400,
+          "planningOutputTokens": 3000,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.0668,
+          "ceilingUsd": 0.1968
+        },
+        {
+          "label": "writer",
+          "model": "sonnet",
+          "countedTokens": 3091,
+          "padTokens": 0,
+          "inputTokens": 3091,
+          "planningOutputTokens": 2500,
+          "maxOutputTokens": 16000,
+          "planningUsd": 0.031182,
+          "ceilingUsd": 0.166182
+        }
+      ],
+      "alwaysOnUsd": 0.10723189999999999,
+      "ceilingUsd": 0.9229878999999999
+    }
+  ]
+}

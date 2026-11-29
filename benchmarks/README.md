@@ -19,8 +19,11 @@ npm run bench:report -- --id P005-J013
 npm run bench:case -- --id P005-J013 --confirm-spend --max-usd 2
 npm run bench:smoke -- --confirm-spend --max-usd 5
 npm run bench:full -- --confirm-spend --max-usd 25
+npm run bench:editorial
 ```
 
 `validate`, `dry-run`, and `report` never authorize a paid call. `execute` refuses without `--confirm-spend` and a positive `--max-usd` that covers the worst-case estimate. Without `--send` it writes `benchmarks/results/<run>/plan.json` with status `authorized-not-sent`. `--send` uses the production prompts and stops before the next call would pass the cap. The three paid cases already stored under `benchmarks/results/` were not regenerated.
 
 A case report before a paid run says the outcome is not yet evaluated. It does not invent a winner.
+
+`npm run bench:editorial` prints the four-arm plan and does not call a model. The preview command it prints is the first authorized run. `--diagnostic` is the full diagnostic ten. `--evaluate-held-out` is the only command that runs the sealed ten, and reading those outcomes to tune ends that claim. A paid run needs `--confirm-spend`, a `--max-usd` at least the printed hard cap, and `--send`. It writes result files, blind packets, and `SCORING.md`. It does not charge a user quota. See `benchmarks/editorial/DESIGN.md`. No comparison has been run.

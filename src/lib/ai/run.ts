@@ -170,6 +170,7 @@ export async function runStructured<S extends z.ZodType>(
       inputTokens: usage.inputTokens,
       outputTokens: usage.outputTokens,
       durationMs,
+      costMicros: estimateCostMicros(task.model, usage),
     }),
   );
   return outcome;

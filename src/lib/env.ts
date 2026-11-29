@@ -58,6 +58,12 @@ const serverSchema = z.object({
 
   /** "1" shows Questions for this job. Unset or any other value keeps it off. */
   JOB_QUESTIONS_ENABLED: z.string().optional(),
+
+  /**
+   * Which tailor runs. Unset means writer.
+   * legacy keeps the previous tailor, repair, composition, and page fit.
+   */
+  TAILOR_PIPELINE: z.enum(["writer", "legacy"]).optional(),
 });
 
 const clientSchema = z.object({
@@ -98,6 +104,7 @@ function loadEnv(): Env {
     CRON_SECRET: readOptional("CRON_SECRET"),
     SEED_USER_ID: readOptional("SEED_USER_ID"),
     JOB_QUESTIONS_ENABLED: readOptional("JOB_QUESTIONS_ENABLED"),
+    TAILOR_PIPELINE: readOptional("TAILOR_PIPELINE"),
     NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
     NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:
@@ -113,6 +120,8 @@ function loadEnv(): Env {
       .join("; ");
     throw new Error(`Invalid environment: ${details}`);
   }
+
+  rejectStaleWriterFlag(readOptional("WRITER_ONLY_TAILOR"));
 
   const deployIssues = deployEnvIssues({
     vercelEnv: parsed.data.VERCEL_ENV,
@@ -132,4 +141,34 @@ export const env = loadEnv();
 /** Questions for this job stay hidden until this is exactly "1". */
 export function jobQuestionsEnabled(): boolean {
   return env.JOB_QUESTIONS_ENABLED === "1";
+}
+
+export type TailorPipeline = "writer" | "legacy";
+
+/**
+ * `WRITER_ONLY_TAILOR` is retired. A leftover value must not choose a pipeline.
+ * Remove it and set `TAILOR_PIPELINE` when the previous tailor is required.
+ */
+export function rejectStaleWriterFlag(flag: string | undefined): void {
+  if (flag === undefined) return;
+  throw new Error(
+    "Invalid environment: WRITER_ONLY_TAILOR is set. Remove it and set TAILOR_PIPELINE to writer or legacy.",
+  );
+}
+
+/** Unset selects the writer. `legacy` is the previous tailor. Any other value is invalid. */
+export function tailorPipelineFrom(value: string | undefined): TailorPipeline {
+  if (value === undefined) return "writer";
+  if (value === "writer" || value === "legacy") return value;
+  throw new Error("Invalid environment: TAILOR_PIPELINE must be writer or legacy.");
+}
+
+/** The pipeline selected for this process. A change applies on the next start. */
+export function tailorPipeline(): TailorPipeline {
+  return tailorPipelineFrom(env.TAILOR_PIPELINE);
+}
+
+/** True when this process tailors with the writer. */
+export function writerOnlyTailorEnabled(): boolean {
+  return tailorPipeline() === "writer";
 }

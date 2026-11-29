@@ -270,6 +270,7 @@ export const TailorOptions = z.object({
   length: z.union([z.literal("auto"), z.literal(1), z.literal(2)]).default("auto"),
   emphasis: z.string().trim().max(200).optional(),
   targetProfileId: z.string().uuid().optional(),               // R1.1
+  pipeline: z.enum(["writer", "legacy"]).optional(),           // which generator wrote this version
 });
 export const CoverLetterOptions = z.object({
   tone: z.enum(["professional", "warm", "enthusiastic"]).default("professional"),
@@ -310,12 +311,14 @@ export const ContentBullet = z.object({
   suggestionNote: z.string().max(200).nullable().default(null),
   changeWhat: z.string().max(200).nullable().default(null), // what the rewrite changed; null on older resumes
   requirementIds: z.array(z.string()).default([]),         // requirement ids that motivated the change
-  sourceIds: z.array(z.string()).optional(), // stable Bullet ids; older resumes omit this
+  sourceIds: z.array(z.string()).optional(), // stable Bullet ids; a label such as E1.B1 is not an id
+  userExcluded: z.boolean().optional(), // user turned this bullet off; writer regeneration keeps it off
 });
 export const ContentEntry = z.object({
   ref: z.string(),             // library ref. Optional display* fields override the snapshot heading for this version only.
   kind: EntryKindEnum, included: z.boolean(), bullets: z.array(ContentBullet),
   entryId: z.string().optional(), // stable Entry id
+  userExcluded: z.boolean().optional(), // user turned this entry off; writer regeneration keeps it off
   displayTitle: z.string().max(120).nullable().optional(),
   displayOrganization: z.string().max(120).nullable().optional(),
   displayStart: z.string().max(10).nullable().optional(),

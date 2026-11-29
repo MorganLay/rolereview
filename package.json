@@ -30,6 +30,7 @@
     "bench:case": "tsx benchmarks/cli.ts execute --suite case",
     "bench:smoke": "tsx benchmarks/cli.ts execute --suite smoke",
     "bench:full": "tsx benchmarks/cli.ts execute --suite full",
+    "bench:editorial": "npx vite-node --config vitest.config.ts benchmarks/cli.ts editorial",
     "demo:fixtures": "tsx --conditions=react-server evals/demo-fixtures.ts",
     "email:dev": "email dev --dir src/lib/email/templates",
     "postinstall": "prisma generate"

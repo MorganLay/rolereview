@@ -2,7 +2,7 @@
 
 import { headers } from "next/headers";
 
-import { postProcessAnalyze } from "@/features/jobs/analyze";
+import { normalizeAnalyzeOutput, postProcessAnalyze } from "@/features/jobs/analyze";
 import { keywordCoverageFromText } from "@/features/tailor/keywords";
 import { captureServerEvent } from "@/lib/analytics";
 import { SYSTEM, buildContent, OutputSchema } from "@/lib/ai/prompts/analyze";
@@ -44,6 +44,7 @@ export async function checkKeywordCoverage(
     system: SYSTEM,
     content: buildContent(parsed.data.posting),
     schema: OutputSchema,
+    normalize: normalizeAnalyzeOutput,
     refId: reserved.id,
   });
 
