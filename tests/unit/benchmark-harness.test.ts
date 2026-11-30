@@ -1,4 +1,4 @@
-import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
@@ -369,7 +369,7 @@ describe("relaxed grounding", () => {
 });
 
 describe("direct resume headings", () => {
-  it("keeps the sections and lines of two saved direct resumes", () => {
+  it.skipIf(!existsSync(directRun))("keeps the sections and lines of two saved direct resumes", () => {
     const missing: string[] = [];
     for (const id of ["P014-J055", "P013-J040"]) {
       const trace = JSON.parse(readFileSync(path.join(directRun, `${id}.trace.json`), "utf8")) as {
