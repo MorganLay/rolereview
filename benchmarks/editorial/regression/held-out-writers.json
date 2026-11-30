@@ -1,0 +1,1024 @@
+{
+  "P002-J004": {
+    "headline": "Logistics and Supply Chain Manager",
+    "summary": "Army logistics leader with experience directing end-to-end logistics for a 2,260-person Special Operations unit, including multimode freight across road, maritime, and air using TMS and ERP systems, compliance oversight (ITAR/EAR), inventory and asset control, and program management. Holds a Lean Six Sigma Green Belt and PMI-ACP.",
+    "sections": [
+      {
+        "ref": "E2",
+        "included": true,
+        "lines": [
+          {
+            "id": "L1",
+            "text": "Directed end-to-end logistics for a Special Operations unit of 2,260 across five elements, sustaining global readiness without supply-driven delays.",
+            "sourceRefs": [
+              "E2.B1"
+            ]
+          },
+          {
+            "id": "L2",
+            "text": "Ran day-to-day logistics with 7 program leads overseeing compliance (ITAR/EAR), sourcing and purchasing, logistics moves, vehicle upkeep, inventory control, and asset management. Oversaw reviews that assigned financial liability for more than $4.4M in lost or damaged government assets over two years.",
+            "sourceRefs": [
+              "E2.B2"
+            ]
+          },
+          {
+            "id": "L3",
+            "text": "Orchestrated multimode freight using internal, strategic, and 3PL providers across road, maritime, and air networks. Used TMS tools (GATES, ICODES) and an SAP-backed logistics ERP (GCSS).",
+            "sourceRefs": [
+              "E2.B3"
+            ]
+          },
+          {
+            "id": "L4",
+            "text": "Reviewed OKRs each day to steer operations and ensure regulatory compliance. Drove operational excellence that cut overhead, simplified workflows, boosted customer satisfaction scores 17%, and saved $1M+ per year.",
+            "sourceRefs": [
+              "E2.B4"
+            ]
+          },
+          {
+            "id": "L5",
+            "text": "Engaged partners and vendors every day to meet targets and uphold customer satisfaction. Worked with the comptroller on deploying the $13.0M annual budget.",
+            "sourceRefs": [
+              "E2.B5"
+            ]
+          },
+          {
+            "id": "L6",
+            "text": "Lead Program Manager for a 20-program portfolio advancing strategic goals with a $2.0M annual budget. Coached, evaluated, and guided 9 cross-functional PMs, with all advancing to higher-responsibility roles.",
+            "sourceRefs": [
+              "E2.B7",
+              "E2.B8"
+            ]
+          }
+        ]
+      },
+      {
+        "ref": "E5",
+        "included": true,
+        "lines": [
+          {
+            "id": "L7",
+            "text": "Directed a 172-person, five-specialty team delivering parachutes to six organizations serving 7,504+ personnel within the 82nd Airborne Division.",
+            "sourceRefs": [
+              "E5.B1"
+            ]
+          },
+          {
+            "id": "L8",
+            "text": "Sustained 97% readiness and delivered 20,042+ defect-free canopies while counseling senior leaders on $1.1M in parachute operations.",
+            "sourceRefs": [
+              "E5.B2"
+            ]
+          },
+          {
+            "id": "L9",
+            "text": "Advised executives on disposing $667,236+ in excess assets, avoiding large recurring maintenance costs.",
+            "sourceRefs": [
+              "E5.B4"
+            ]
+          }
+        ]
+      },
+      {
+        "ref": "E6",
+        "included": true,
+        "lines": []
+      },
+      {
+        "ref": "E9",
+        "included": true,
+        "lines": []
+      },
+      {
+        "ref": "E10",
+        "included": true,
+        "lines": []
+      }
+    ],
+    "skillRefs": []
+  },
+  "P003-J007": {
+    "headline": "Senior Business Analyst — Process Design, Compliance and Stakeholder Delivery",
+    "summary": "Business architect with experience leading Pegasystems solutions for a US state health-agency client under strict compliance norms. Facilitates discovery sessions with operations, risk, compliance and line-unit partners, defines requirements and performance measures, and coaches business analyst teams.",
+    "sections": [
+      {
+        "ref": "E1",
+        "included": true,
+        "lines": [
+          {
+            "id": "L1",
+            "text": "Owned full lifecycle results on Pegasystems solutions for a US state health-agency client under strict compliance norms.",
+            "sourceRefs": [
+              "E1.B1"
+            ]
+          },
+          {
+            "id": "L2",
+            "text": "Directed rollout of intake and vetting processes onto unified Pegasystems records and rules hubs, cutting turnaround by 27–40% with complete audit trails.",
+            "sourceRefs": [
+              "E1.B2"
+            ]
+          },
+          {
+            "id": "L3",
+            "text": "Facilitated Pegasystems envisioning and Direct Capture sessions with partners from operations, risk, compliance, and line units, and used design maps to secure upfront partner consensus.",
+            "sourceRefs": [
+              "E1.B3",
+              "E1.B6"
+            ]
+          },
+          {
+            "id": "L4",
+            "text": "Established performance measures covering throughput, compliance conformance, and defect rework minimisation.",
+            "sourceRefs": [
+              "E1.B4"
+            ]
+          },
+          {
+            "id": "L5",
+            "text": "Implemented priority queuing and role-tailored process flows.",
+            "sourceRefs": [
+              "E1.B5"
+            ]
+          },
+          {
+            "id": "L6",
+            "text": "Framed product objectives, theme groups, capabilities, and narratives mapped to compliance and rollout priorities.",
+            "sourceRefs": [
+              "E1.B8"
+            ]
+          },
+          {
+            "id": "L7",
+            "text": "Enabled responsible ML and Pega GenAI usage with governance controls.",
+            "sourceRefs": [
+              "E1.B7"
+            ]
+          },
+          {
+            "id": "L8",
+            "text": "Coached BA squads in Hyderabad and Bengaluru; supported RFP/bid-stage work.",
+            "sourceRefs": [
+              "E1.B9"
+            ]
+          }
+        ]
+      },
+      {
+        "ref": "E2",
+        "included": true,
+        "lines": [
+          {
+            "id": "L9",
+            "text": "Facilitated Direct Capture workshops and refined scope details.",
+            "sourceRefs": [
+              "E2.B1"
+            ]
+          },
+          {
+            "id": "L10",
+            "text": "Managed product queue ordering and effort sizing; ran scrum events and served as domain expert.",
+            "sourceRefs": [
+              "E2.B2",
+              "E2.B3"
+            ]
+          },
+          {
+            "id": "L11",
+            "text": "Assisted user acceptance testing and QA.",
+            "sourceRefs": [
+              "E2.B4"
+            ]
+          }
+        ]
+      },
+      {
+        "ref": "E3",
+        "included": true,
+        "lines": [
+          {
+            "id": "L12",
+            "text": "Collected and assessed functional needs of co-operative bank users and converted them into backlog narratives.",
+            "sourceRefs": [
+              "E3.B1",
+              "E3.B2"
+            ]
+          }
+        ]
+      },
+      {
+        "ref": "E4",
+        "included": true,
+        "lines": []
+      },
+      {
+        "ref": "E5",
+        "included": true,
+        "lines": []
+      },
+      {
+        "ref": "E6",
+        "included": true,
+        "lines": []
+      },
+      {
+        "ref": "E7",
+        "included": true,
+        "lines": []
+      }
+    ],
+    "skillRefs": []
+  },
+  "P004-J011": {
+    "headline": "Learning Technology and LMS Administrator",
+    "summary": "IT and e-learning professional who has administered Canvas at several institutions, trained faculty and staff on learning and campus systems, and managed websites and an ERP. Holds degrees in Information Systems and Computer Science.",
+    "sections": [
+      {
+        "ref": "E2",
+        "included": true,
+        "lines": [
+          {
+            "id": "L1",
+            "text": "Oversee Canvas and the training platform as LMS lead.",
+            "sourceRefs": [
+              "E2.B2"
+            ]
+          },
+          {
+            "id": "L2",
+            "text": "Provide site administration and training on IMAP use.",
+            "sourceRefs": [
+              "E2.B3"
+            ]
+          },
+          {
+            "id": "L3",
+            "text": "Guided faculty to use and connect their official email to ORCID.",
+            "sourceRefs": [
+              "E2.B4"
+            ]
+          },
+          {
+            "id": "L4",
+            "text": "Monitor staff progress.",
+            "sourceRefs": [
+              "E2.B1"
+            ]
+          }
+        ]
+      },
+      {
+        "ref": "E4",
+        "included": true,
+        "lines": [
+          {
+            "id": "L5",
+            "text": "Managed the Canvas platform and trained staff and students on it.",
+            "sourceRefs": [
+              "E4.B1"
+            ]
+          },
+          {
+            "id": "L6",
+            "text": "Administered the ERP and trained staff on usage.",
+            "sourceRefs": [
+              "E4.B3"
+            ]
+          },
+          {
+            "id": "L7",
+            "text": "Handled website admin (updates and site operations) and managed IMAP.",
+            "sourceRefs": [
+              "E4.B2"
+            ]
+          },
+          {
+            "id": "L8",
+            "text": "Taught computer apps and modeling and simulation classes.",
+            "sourceRefs": [
+              "E4.B4"
+            ]
+          }
+        ]
+      },
+      {
+        "ref": "E3",
+        "included": true,
+        "lines": [
+          {
+            "id": "L9",
+            "text": "Managed the Canvas platform for e-learning, administered the site, and trained faculty on the instructor portal.",
+            "sourceRefs": [
+              "E3.B1",
+              "E3.B2"
+            ]
+          },
+          {
+            "id": "L10",
+            "text": "Provided technical help for the college journal, its website, and editorial unit.",
+            "sourceRefs": [
+              "E3.B3"
+            ]
+          },
+          {
+            "id": "L11",
+            "text": "Trained faculty to use and connect official email with ORCID.",
+            "sourceRefs": [
+              "E3.B5"
+            ]
+          }
+        ]
+      },
+      {
+        "ref": "E1",
+        "included": true,
+        "lines": [
+          {
+            "id": "L12",
+            "text": "Deployed Canvas and configured it on the firm’s server.",
+            "sourceRefs": [
+              "E1.B2"
+            ]
+          },
+          {
+            "id": "L13",
+            "text": "Built a corporate site with Drupal.",
+            "sourceRefs": [
+              "E1.B1"
+            ]
+          }
+        ]
+      },
+      {
+        "ref": "E7",
+        "included": true,
+        "lines": []
+      },
+      {
+        "ref": "E8",
+        "included": true,
+        "lines": []
+      },
+      {
+        "ref": "E14",
+        "included": true,
+        "lines": []
+      },
+      {
+        "ref": "E9",
+        "included": true,
+        "lines": []
+      }
+    ],
+    "skillRefs": []
+  },
+  "P005-J014": {
+    "headline": "Security Engineer",
+    "summary": "Security engineer with experience across enterprise security programs, incident response, and access management work including SSO and user access management specifications. Holds the GIAC Certified Incident Handler (GCIH) certification.",
+    "sections": [
+      {
+        "ref": "E4",
+        "included": true,
+        "lines": [
+          {
+            "id": "L1",
+            "text": "Helped deliver SSO, simplifying access management and strengthening security.",
+            "sourceRefs": [
+              "E4.B2"
+            ]
+          },
+          {
+            "id": "L2",
+            "text": "Produced UAM and SSO specs, materially improving policy compliance and access control.",
+            "sourceRefs": [
+              "E4.B6"
+            ]
+          },
+          {
+            "id": "L3",
+            "text": "Worked across functions to design and roll out a strong security system design, uplifting posture.",
+            "sourceRefs": [
+              "E4.B4"
+            ]
+          },
+          {
+            "id": "L4",
+            "text": "Ran a detailed policy gap analysis, finding and fixing weaknesses in the security program.",
+            "sourceRefs": [
+              "E4.B3"
+            ]
+          },
+          {
+            "id": "L5",
+            "text": "Assessed and chose a managed firewall vendor, delivering improved threat detection and real-time monitoring.",
+            "sourceRefs": [
+              "E4.B5"
+            ]
+          }
+        ]
+      },
+      {
+        "ref": "E1",
+        "included": true,
+        "lines": [
+          {
+            "id": "L6",
+            "text": "Created and launched an enterprise security program, lowering potential vulnerabilities by 29% in year one.",
+            "sourceRefs": [
+              "E1.B1"
+            ]
+          },
+          {
+            "id": "L7",
+            "text": "Directed UEBA rollout, boosting enterprise detection coverage.",
+            "sourceRefs": [
+              "E1.B2"
+            ]
+          },
+          {
+            "id": "L8",
+            "text": "Built a strong IR plan, cutting MTTR by 37%.",
+            "sourceRefs": [
+              "E1.B6"
+            ]
+          },
+          {
+            "id": "L9",
+            "text": "Contained a severe breach rapidly, limiting impact and stopping data theft.",
+            "sourceRefs": [
+              "E1.B4"
+            ]
+          },
+          {
+            "id": "L10",
+            "text": "Launched org-wide cyber training, lifting staff awareness by 45%.",
+            "sourceRefs": [
+              "E1.B3"
+            ]
+          }
+        ]
+      },
+      {
+        "ref": "E2",
+        "included": true,
+        "lines": [
+          {
+            "id": "L11",
+            "text": "Directed migration of core systems to cloud, boosting scale and trimming run costs.",
+            "sourceRefs": [
+              "E2.B1"
+            ]
+          },
+          {
+            "id": "L12",
+            "text": "Refined IR playbooks, cutting MTTR by 25%.",
+            "sourceRefs": [
+              "E2.B2"
+            ]
+          },
+          {
+            "id": "L13",
+            "text": "Identified and blocked an advanced intrusion, stopping access to sensitive client data.",
+            "sourceRefs": [
+              "E2.B3"
+            ]
+          },
+          {
+            "id": "L14",
+            "text": "Contributed materially to ISO 27001 attainment.",
+            "sourceRefs": [
+              "E2.B4"
+            ]
+          }
+        ]
+      },
+      {
+        "ref": "E3",
+        "included": true,
+        "lines": [
+          {
+            "id": "L15",
+            "text": "Guided transition of security stack to a hybrid cloud setup, increasing flexibility and resource use.",
+            "sourceRefs": [
+              "E3.B1"
+            ]
+          },
+          {
+            "id": "L16",
+            "text": "Built and adopted a standard vuln assessment method, yielding more precise threat discovery.",
+            "sourceRefs": [
+              "E3.B2"
+            ]
+          },
+          {
+            "id": "L17",
+            "text": "Modernised firewalls for IPv6, future-proofing the network.",
+            "sourceRefs": [
+              "E3.B6"
+            ]
+          }
+        ]
+      },
+      {
+        "ref": "E5",
+        "included": true,
+        "lines": []
+      },
+      {
+        "ref": "E6",
+        "included": true,
+        "lines": []
+      },
+      {
+        "ref": "E7",
+        "included": true,
+        "lines": []
+      }
+    ],
+    "skillRefs": []
+  },
+  "P007-J021": {
+    "headline": "Finance Manager | FP&A, Budgeting & Forecasting",
+    "summary": "Finance manager with experience owning models, business cases, annual budgets and forecasts, and quarterly results presentations, built on earlier roles in regional financial analysis and internal audit.",
+    "sections": [
+      {
+        "ref": "E3",
+        "included": true,
+        "lines": [
+          {
+            "id": "L1",
+            "text": "Own models and business cases for managed labs, and prepare annual budgets and forecasts, capital requests, and the department cost budget.",
+            "sourceRefs": [
+              "E3.B1"
+            ]
+          },
+          {
+            "id": "L2",
+            "text": "Streamline monthly reporting and deliver quarterly results presentations.",
+            "sourceRefs": [
+              "E3.B1"
+            ]
+          },
+          {
+            "id": "L3",
+            "text": "Lead underperformance audits and remediation.",
+            "sourceRefs": [
+              "E3.B1"
+            ]
+          }
+        ]
+      },
+      {
+        "ref": "E4",
+        "included": true,
+        "lines": [
+          {
+            "id": "L4",
+            "text": "Partnered with regional operations on P&L trends for a $1.5B region.",
+            "sourceRefs": [
+              "E4.B1"
+            ]
+          },
+          {
+            "id": "L5",
+            "text": "Automated budget and forecast models, and led headcount and SWB forecasting for ~5,000 employees.",
+            "sourceRefs": [
+              "E4.B1"
+            ]
+          },
+          {
+            "id": "L6",
+            "text": "Owned supplies/opex and capital budgets; served as fixed-asset SME, made controls and process improvements, and supported SOX.",
+            "sourceRefs": [
+              "E4.B1"
+            ]
+          }
+        ]
+      },
+      {
+        "ref": "E5",
+        "included": true,
+        "lines": [
+          {
+            "id": "L7",
+            "text": "Led domestic and international audits, supervised 2–5 staff, and authored risk-rated reports.",
+            "sourceRefs": [
+              "E5.B1"
+            ]
+          },
+          {
+            "id": "L8",
+            "text": "Introduced data analytics to audits and ran FCPA testing and remediation with Legal.",
+            "sourceRefs": [
+              "E5.B1"
+            ]
+          }
+        ]
+      },
+      {
+        "ref": "E6",
+        "included": true,
+        "lines": [
+          {
+            "id": "L9",
+            "text": "Performed financial audits of SEC registrants and government entities.",
+            "sourceRefs": [
+              "E6.B1"
+            ]
+          }
+        ]
+      },
+      {
+        "ref": "E1",
+        "included": true,
+        "lines": [
+          {
+            "id": "L10",
+            "text": "M.S. Professional Accounting, Seton Hall University (Dec 2009, GPA 3.94).",
+            "sourceRefs": [
+              "E1.B1"
+            ]
+          }
+        ]
+      }
+    ],
+    "skillRefs": [
+      "S1",
+      "S2",
+      "S3",
+      "S4",
+      "S5",
+      "S6",
+      "S9",
+      "S10"
+    ]
+  },
+  "P009-J026": {
+    "headline": "Banking Operations Professional",
+    "summary": "Banking professional since August 2013 who oversees daily operations, client service, and staff performance. Earlier experience as a store manager included staff training, cash reconciliation, issue resolution, and incentive performance planning.",
+    "sections": [
+      {
+        "ref": "E3",
+        "included": true,
+        "lines": [
+          {
+            "id": "L1",
+            "text": "Oversee daily operations, client service, and staff performance within the banking domain.",
+            "sourceRefs": [
+              "E3.B1"
+            ]
+          }
+        ]
+      },
+      {
+        "ref": "E5",
+        "included": true,
+        "lines": [
+          {
+            "id": "L2",
+            "text": "Led a team of 6; implemented standardized employee training and improved customer satisfaction by 12%.",
+            "sourceRefs": [
+              "E5.B1"
+            ]
+          },
+          {
+            "id": "L3",
+            "text": "Handled cash reconciliation, sales supervision, and issue resolution.",
+            "sourceRefs": [
+              "E5.B1"
+            ]
+          }
+        ]
+      },
+      {
+        "ref": "E4",
+        "included": true,
+        "lines": [
+          {
+            "id": "L4",
+            "text": "Managed a team of 10; launched a new store, trained staff, and created incentive performance plans that led to a 23% sales increase while surpassing quarterly revenue targets.",
+            "sourceRefs": [
+              "E4.B1"
+            ]
+          }
+        ]
+      },
+      {
+        "ref": "E2",
+        "included": true,
+        "lines": [
+          {
+            "id": "L5",
+            "text": "Recognized for improving sales performance (23% increase) and developing incentive programs that enhanced employee motivation and engagement.",
+            "sourceRefs": [
+              "E2.B1"
+            ]
+          }
+        ]
+      },
+      {
+        "ref": "E1",
+        "included": true,
+        "lines": []
+      }
+    ],
+    "skillRefs": [
+      "S4",
+      "S5",
+      "S6",
+      "S7",
+      "S11"
+    ]
+  },
+  "P015-J039": {
+    "headline": "Bilingual Customer Service Professional",
+    "summary": "Customer-facing professional with experience since 2011 in apparel, grocery, and front desk roles, with skills in cash handling, POS, conflict resolution, and bilingual communication.",
+    "sections": [
+      {
+        "ref": "E2",
+        "included": true,
+        "lines": [
+          {
+            "id": "L1",
+            "text": "Served customers across apparel, grocery, and front desk settings, handling sales, displays, stock, and promotions.",
+            "sourceRefs": [
+              "E2.B1"
+            ]
+          },
+          {
+            "id": "L2",
+            "text": "Trained others in a retail setting.",
+            "sourceRefs": [
+              "E2.B1"
+            ]
+          }
+        ]
+      },
+      {
+        "ref": "E1",
+        "included": true,
+        "lines": []
+      }
+    ],
+    "skillRefs": [
+      "S6",
+      "S1",
+      "S2",
+      "S5",
+      "S7",
+      "S4",
+      "S3"
+    ]
+  },
+  "P018-J033": {
+    "headline": "HR and Operations Professional",
+    "summary": "Bilingual (EN/ES) HR and operations professional with experience in HR management, recruitment, payroll, benefits, budgeting, and team training, drawn from management roles including HR Manager and Store Manager.",
+    "sections": [
+      {
+        "ref": "E2",
+        "included": true,
+        "lines": [
+          {
+            "id": "L1",
+            "text": "Served as HR Manager (2014), with expertise in HR management, recruitment, payroll, and benefits.",
+            "sourceRefs": [
+              "E2"
+            ]
+          },
+          {
+            "id": "L2",
+            "text": "Held management roles as Store Manager (2010–2014) and General Manager/Partner (2002–2004), with expertise in operations, training, and finance.",
+            "sourceRefs": [
+              "E2"
+            ]
+          },
+          {
+            "id": "L3",
+            "text": "Worked as a Substitute Teacher (2014–2015).",
+            "sourceRefs": [
+              "E2"
+            ]
+          }
+        ]
+      },
+      {
+        "ref": "E1",
+        "included": true,
+        "lines": [
+          {
+            "id": "L4",
+            "text": "BBA in Management, University of Turabo (2014).",
+            "sourceRefs": [
+              "E1"
+            ]
+          },
+          {
+            "id": "L5",
+            "text": "BA in Journalism, Universidad Del Sagrado Corazón (2003); Sales Associate License, TREI (2015).",
+            "sourceRefs": [
+              "E1.B1"
+            ]
+          }
+        ]
+      }
+    ],
+    "skillRefs": [
+      "S1",
+      "S2",
+      "S3",
+      "S4",
+      "S6",
+      "S7",
+      "S8",
+      "S10"
+    ]
+  },
+  "P019-J042": {
+    "headline": "Media and PR Manager | Content, SEO and Social Growth",
+    "summary": "PR, media and social leader with experience across press, content, SEO and KPI-driven programs. Scaled an Instagram account from 180k to 2.2M followers and currently oversees 6M+ followers.",
+    "sections": [
+      {
+        "ref": "E4",
+        "included": true,
+        "lines": [
+          {
+            "id": "L1",
+            "text": "Manage press, content, SEO and KPIs as Media Manager (2017–Current).",
+            "sourceRefs": [
+              "E4.B1"
+            ]
+          }
+        ]
+      },
+      {
+        "ref": "E2",
+        "included": true,
+        "lines": [
+          {
+            "id": "L2",
+            "text": "Scaled Instagram from 180k to 2.2M followers.",
+            "sourceRefs": [
+              "E2.B1"
+            ]
+          },
+          {
+            "id": "L3",
+            "text": "Currently oversee 6M+ followers.",
+            "sourceRefs": [
+              "E2.B2"
+            ]
+          }
+        ]
+      },
+      {
+        "ref": "E3",
+        "included": true,
+        "lines": [
+          {
+            "id": "L4",
+            "text": "Handle PR, partnerships and event logistics as PR & Event Manager (2015–Current).",
+            "sourceRefs": [
+              "E3.B1"
+            ]
+          }
+        ]
+      },
+      {
+        "ref": "E5",
+        "included": true,
+        "lines": [
+          {
+            "id": "L5",
+            "text": "Ran paid and organic social programs as Media Specialist (2017).",
+            "sourceRefs": [
+              "E5.B1"
+            ]
+          }
+        ]
+      },
+      {
+        "ref": "E6",
+        "included": true,
+        "lines": [
+          {
+            "id": "L6",
+            "text": "Worked with a global team on growth strategy as PR & Social Media Manager (2013–2017).",
+            "sourceRefs": [
+              "E6.B1"
+            ]
+          }
+        ]
+      },
+      {
+        "ref": "E1",
+        "included": true,
+        "lines": []
+      }
+    ],
+    "skillRefs": [
+      "S1",
+      "S3",
+      "S5",
+      "S7",
+      "S6",
+      "S8"
+    ]
+  },
+  "P020-J044": {
+    "headline": "Fashion Designer",
+    "summary": "Fashion designer with a B.A. in Fashion Design and experience in CAD, product development, and cross-team collaboration across design, sales, and technical teams. Has led a designer collaboration from concept to delivery and developed private-label sweater, loungewear, and other collections for retail and vendor partners.",
+    "sections": [
+      {
+        "ref": "E3",
+        "included": true,
+        "lines": [
+          {
+            "id": "L1",
+            "text": "Produce private-label CAD for a Stitch Fix vendor, including a 19-piece FW'19 sweater line for La Mamba, which sells to Urban Outfitters and Dillard's.",
+            "sourceRefs": [
+              "E3.B1"
+            ]
+          },
+          {
+            "id": "L2",
+            "text": "Developed roughly 120 styles for Cozy Co (SP/SU'20) and a 25-piece loungewear line for an Anthropologie vendor.",
+            "sourceRefs": [
+              "E3.B1"
+            ]
+          }
+        ]
+      },
+      {
+        "ref": "E4",
+        "included": true,
+        "lines": [
+          {
+            "id": "L3",
+            "text": "Led the Chriselle Lim collaboration, including merchandising, budgets, and fittings, coordinating with DBA and sales.",
+            "sourceRefs": [
+              "E4.B1"
+            ]
+          },
+          {
+            "id": "L4",
+            "text": "Placed the line with Nordstrom, Bloomingdale's, and Shopbop.",
+            "sourceRefs": [
+              "E4.B1"
+            ]
+          }
+        ]
+      },
+      {
+        "ref": "E2",
+        "included": true,
+        "lines": [
+          {
+            "id": "L5",
+            "text": "Led J.O.A × Chriselle Lim Spring '19 from concept to delivery.",
+            "sourceRefs": [
+              "E2.B2"
+            ]
+          },
+          {
+            "id": "L6",
+            "text": "Built cross-team workflows spanning design, sales, and tech.",
+            "sourceRefs": [
+              "E2.B3"
+            ]
+          },
+          {
+            "id": "L7",
+            "text": "Drove a 30–40% revenue lift at 2019 Magic/Project and LA Market Week.",
+            "sourceRefs": [
+              "E2.B1"
+            ]
+          }
+        ]
+      },
+      {
+        "ref": "E5",
+        "included": true,
+        "lines": [
+          {
+            "id": "L8",
+            "text": "Progressed from Assistant Graphic Designer (2013–2014) through Assistant Designer (2014–2015), Associate Designer (2015–2017), and Import Designer (2017–2019).",
+            "sourceRefs": [
+              "E5.B1"
+            ]
+          }
+        ]
+      },
+      {
+        "ref": "E1",
+        "included": true,
+        "lines": []
+      }
+    ],
+    "skillRefs": [
+      "S1",
+      "S2",
+      "S3",
+      "S5"
+    ]
+  }
+}

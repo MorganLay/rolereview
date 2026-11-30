@@ -9,6 +9,7 @@ import type { LibrarySnapshot } from "@/features/library/schemas";
 import type { ResumeContent } from "./schemas";
 
 export const SKILLS_SECTION_ID = "resume-skills";
+export const HEADLINE_ELEMENT_ID = "resume-headline";
 const LABEL_MAX = 80;
 
 export type EvidenceLink = {

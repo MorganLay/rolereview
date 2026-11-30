@@ -2,7 +2,8 @@
  * Benchmark commands. They do not call a model unless --send is present,
  * and this file never passes --send by itself.
  */
-import { mkdirSync, writeFileSync } from "node:fs";
+import "dotenv/config";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 import { estimateThreeArm, MODEL_LED_SMOKE } from "./model-led/cost";
@@ -23,6 +24,11 @@ type Args = {
   confirmSpend: boolean;
   maxUsd: number | null;
   send: boolean;
+  preview: boolean;
+  diagnostic: boolean;
+  evaluateHeldOut: boolean;
+  savedDraftContinuation: boolean;
+  writerRegression: boolean;
 };
 
 function parseArgs(argv: string[]): Args {
@@ -32,10 +38,20 @@ function parseArgs(argv: string[]): Args {
   let confirmSpend = false;
   let maxUsd: number | null = null;
   let send = false;
+  let preview = false;
+  let diagnostic = false;
+  let evaluateHeldOut = false;
+  let savedDraftContinuation = false;
+  let writerRegression = false;
   for (let index = 1; index < argv.length; index += 1) {
     const token = argv[index];
     if (token === "--confirm-spend") confirmSpend = true;
     else if (token === "--send") send = true;
+    else if (token === "--preview") preview = true;
+    else if (token === "--diagnostic") diagnostic = true;
+    else if (token === "--evaluate-held-out") evaluateHeldOut = true;
+    else if (token === "--saved-draft-continuation") savedDraftContinuation = true;
+    else if (token === "--writer-regression") writerRegression = true;
     else if (token === "--id") {
       const value = argv[++index];
       if (value) ids.push(value);
@@ -46,7 +62,20 @@ function parseArgs(argv: string[]): Args {
       maxUsd = Number(argv[++index]);
     }
   }
-  return { command, id: ids[0] ?? null, ids, suite, confirmSpend, maxUsd, send };
+  return {
+    command,
+    id: ids[0] ?? null,
+    ids,
+    suite,
+    confirmSpend,
+    maxUsd,
+    send,
+    preview,
+    diagnostic,
+    evaluateHeldOut,
+    savedDraftContinuation,
+    writerRegression,
+  };
 }
 
 function selectedIds(args: Args): string[] {
@@ -363,6 +392,150 @@ function writeVerifyW3(args: Args): number | Promise<number> {
   );
 }
 
+function editorial(args: Args): Promise<number> {
+  if (args.writerRegression) return writerRegression(args);
+  if (args.savedDraftContinuation) return savedDraftContinuation(args);
+  return import("./editorial/plan").then(async ({ buildEditorialPlan, planText }) => {
+    const plan = buildEditorialPlan();
+    console.log(planText(plan));
+    const modes = [args.preview, args.diagnostic, args.evaluateHeldOut].filter(Boolean).length;
+    if (!args.send) {
+      if (modes > 1) {
+        console.error("Name one of --preview, --diagnostic, or --evaluate-held-out. No request was sent.");
+        return 1;
+      }
+      console.log("Dry run. No model request was sent.");
+      if (args.evaluateHeldOut) {
+        const cap = (Math.ceil(plan.heldOut.hardCapUsd * 100) / 100).toFixed(2);
+        console.log(
+          [
+            `Held-out comparison of ${plan.heldOut.caseIds.join(", ")}.`,
+            "Arms: production, the writer's first draft, that same draft after review, and the direct baseline.",
+            "The first draft is saved before review and is not generated again.",
+            `Expected about $${plan.heldOut.expectedUsd.toFixed(2)}. Planning worst about $${plan.heldOut.planningWorstUsd.toFixed(2)}. Hard cap $${plan.heldOut.hardCapUsd.toFixed(4)}.`,
+            `The hard cap is ${plan.heldOut.calls} call ceilings. SDK retries are off. Held-out cases stay held-out after they are read.`,
+            `Command: npm run bench:editorial -- --evaluate-held-out --confirm-spend --max-usd ${cap} --send`,
+          ].join("\n"),
+        );
+        return 0;
+      }
+      console.log(
+        `Preview command: npm run bench:editorial -- --preview --confirm-spend --max-usd ${plan.preview.hardCapUsd.toFixed(2)} --send`,
+      );
+      return 0;
+    }
+    if (modes !== 1) {
+      console.error("Name one of --preview, --diagnostic, or --evaluate-held-out. No request was sent.");
+      return 1;
+    }
+    if (args.ids.length > 0) {
+      console.error("This command uses a frozen case list. No request was sent.");
+      return 1;
+    }
+    const band = args.preview ? plan.preview : args.diagnostic ? plan.diagnostic : plan.heldOut;
+    const mode = args.preview ? "preview" : args.diagnostic ? "diagnostic" : "held-out";
+    if (mode === "held-out") {
+      console.log("Held-out evaluation. Reading these outcomes and then tuning ends the held-out claim.");
+    }
+    const gate = authorizeSpend({
+      confirmSpend: args.confirmSpend,
+      maxUsd: args.maxUsd,
+      estimatedUsd: band.hardCapUsd,
+    });
+    if (!gate.ok) {
+      console.error(gate.reason);
+      return 1;
+    }
+    const { runComparison } = await import("./editorial/send");
+    await runComparison({ maxUsd: gate.maxUsd, mode });
+    return 0;
+  });
+}
+
+function savedDraftContinuation(args: Args): Promise<number> {
+  return import("./editorial/plan").then(async ({ continuationEstimate }) => {
+    const band = continuationEstimate();
+    console.log(
+      [
+        "Saved-draft continuation. Review, and revision only when a reviewer finding qualifies.",
+        `Source ${band.source}. Cases ${band.caseIds.join(", ")}.`,
+        "The writer, the production arm, and the direct baseline are not called. Held-out cases stay sealed.",
+        `Expected about $${band.expectedUsd.toFixed(2)} when each draft is revised once and verified once. Planning worst about $${band.planningWorstUsd.toFixed(2)}. Hard cap $${band.hardCapUsd.toFixed(4)}.`,
+        `The hard cap is ${band.calls} sonnet ceilings: reviewer, revise, layout, and two verifications for each of the three drafts. SDK retries are off.`,
+        `That cap can finish: ${band.ceilingReserveCompletes ? "yes" : "no"}.`,
+      ].join("\n"),
+    );
+    if (args.preview || args.diagnostic || args.evaluateHeldOut || args.ids.length > 0) {
+      console.error("This continuation uses only the three saved preview drafts. No request was sent.");
+      return 1;
+    }
+    if (!args.send) {
+      console.log("Dry run. No model request was sent.");
+      const cap = (Math.ceil(band.hardCapUsd * 100) / 100).toFixed(2);
+      console.log(
+        `Command: npm run bench:editorial -- --saved-draft-continuation --confirm-spend --max-usd ${cap} --send`,
+      );
+      return 0;
+    }
+    const gate = authorizeSpend({
+      confirmSpend: args.confirmSpend,
+      maxUsd: args.maxUsd,
+      estimatedUsd: band.hardCapUsd,
+    });
+    if (!gate.ok) {
+      console.error(gate.reason);
+      return 1;
+    }
+    const { runSavedDraftContinuation } = await import("./editorial/continuation");
+    await runSavedDraftContinuation({ maxUsd: gate.maxUsd });
+    return 0;
+  });
+}
+
+function writerRegression(args: Args): Promise<number> {
+  if (args.preview || args.diagnostic || args.evaluateHeldOut || args.savedDraftContinuation || args.ids.length > 0) {
+    console.error("The regression comparison uses its frozen twenty cases. No request was sent.");
+    return Promise.resolve(1);
+  }
+  const freezePath = path.join(process.cwd(), "benchmarks", "editorial", "regression-freeze.json");
+  if (!args.send) {
+    return import("./editorial/regression-plan").then(async (plan) => {
+      const counted = await plan.countRegressionPlan();
+      const body = plan.freezeBody({ plan: counted, fingerprint: plan.codeFingerprint() });
+      writeFileSync(freezePath, JSON.stringify(body, null, 2));
+      const cap = (Math.ceil(counted.hardCapUsd * 100) / 100).toFixed(2);
+      console.log(
+        [
+          `Regression cases: ${counted.cases.map((item) => item.id).join(", ")}.`,
+          "Arms: production tailor, then the integrated writer-only path. One shared analysis. No reviewer.",
+          `Always-on planning cost about $${counted.alwaysOnUsd.toFixed(2)}. Hard cap $${counted.hardCapUsd.toFixed(4)} across ${counted.maxCalls} call ceilings.`,
+          "The hard cap reserves full output for every stage, including repair, editorial, and revise.",
+          "SDK retries are off. Synthetic cases stay out of the totals. No request was sent.",
+          `Command: npm run bench:editorial -- --writer-regression --confirm-spend --max-usd ${cap} --send`,
+        ].join("\n"),
+      );
+      return 0;
+    });
+  }
+  const freeze = JSON.parse(readFileSync(freezePath, "utf8")) as { hardCapUsd?: number };
+  if (typeof freeze.hardCapUsd !== "number") {
+    console.error("The freeze file has no ceiling. No request was sent.");
+    return Promise.resolve(1);
+  }
+  const gate = authorizeSpend({
+    confirmSpend: args.confirmSpend,
+    maxUsd: args.maxUsd,
+    estimatedUsd: freeze.hardCapUsd,
+  });
+  if (!gate.ok) {
+    console.error(gate.reason);
+    return Promise.resolve(1);
+  }
+  return import("./editorial/regression-send").then(({ runWriterRegression }) =>
+    runWriterRegression({ maxUsd: gate.maxUsd }).then(() => 0),
+  );
+}
+
 const parsed = parseArgs(process.argv.slice(2));
 const commands: Record<string, (args: Args) => number | Promise<number>> = {
   validate,
@@ -377,10 +550,11 @@ const commands: Record<string, (args: Args) => number | Promise<number>> = {
   w3: writeVerifyW3,
   "w4-arm": writeVerifyW4Arm,
   "w5-arm": writeVerifyW5Arm,
+  editorial,
 };
 const run = commands[parsed.command];
 if (!run) {
-  console.error("Use validate, dry-run, report, execute, model-led, write-verify, w2, w21, w3-arm, w3, w4-arm, or w5-arm.");
+  console.error("Use validate, dry-run, report, execute, model-led, write-verify, w2, w21, w3-arm, w3, w4-arm, w5-arm, or editorial.");
   process.exitCode = 1;
 } else {
   void Promise.resolve(run(parsed))

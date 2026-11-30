@@ -31,21 +31,32 @@ export type SavedCall = {
   cacheReadTokens: number;
   cacheWriteTokens: number;
   costUsd: number;
+  durationMs: number;
+  /** "unknown" means the request may have been billed but usage did not come back. */
+  billing: "known" | "unknown";
 };
 
 export async function callTailor(input: {
-  userId: string;
+  userId?: string;
   system: string;
   userMessage: string;
   schema: z.ZodType;
   normalize?: (value: unknown) => unknown;
   refId: string;
   /** IMPORT uses the same Sonnet settings as TAILOR. The row records which prompt it was. */
-  task?: "TAILOR" | "IMPORT";
+  task?: "TAILOR" | "IMPORT" | "ANALYZE";
+  /**
+   * False skips the AiCall row. The editorial experiment uses that so a
+   * benchmark run does not charge a person's quota. Existing callers record.
+   */
+  persist?: boolean;
+  /** Overrides the shared client's two automatic retries. The comparison passes 0. */
+  maxRetries?: number;
 }): Promise<SavedCall> {
   const taskName = input.task ?? "TAILOR";
   const task = AI_TASKS[taskName];
-  const client = getAnthropic();
+  const client =
+    input.maxRetries === undefined ? getAnthropic() : getAnthropic().withOptions({ maxRetries: input.maxRetries });
   const started = Date.now();
   let usage: TokenUsage = {
     inputTokens: 0,
@@ -58,6 +69,7 @@ export async function callTailor(input: {
   let ok = false;
   let code: string | null = "AI_FAILED";
   let data: unknown = null;
+  let billing: SavedCall["billing"] = "known";
 
   try {
     const message = await client.messages.create({
@@ -79,28 +91,33 @@ export async function callTailor(input: {
   } catch (error) {
     ok = false;
     code = "AI_FAILED";
+    billing = "unknown";
     const name = error instanceof Error ? error.name : "Error";
     const status = error && typeof error === "object" && "status" in error ? String(error.status) : "";
-    console.info(JSON.stringify({ event: "bench.call_error", refId: input.refId, name, status }));
+    console.info(JSON.stringify({ event: "bench.call_error", refId: input.refId, name, status, billing }));
   }
 
   const costMicros = estimateCostMicros(task.model, usage);
-  await db.aiCall.create({
-    data: {
-      userId: input.userId,
-      kind: taskName,
-      model: task.model,
-      success: ok,
-      errorCode: ok ? null : code,
-      inputTokens: usage.inputTokens,
-      outputTokens: usage.outputTokens,
-      cacheReadTokens: usage.cacheReadTokens,
-      cacheWriteTokens: cacheWriteTokens(usage),
-      durationMs: Date.now() - started,
-      costMicros,
-      refId: input.refId,
-    },
-  });
+  const durationMs = Date.now() - started;
+  if (input.persist !== false) {
+    if (!input.userId) throw new Error("A recorded benchmark call needs a user id. No row was written.");
+    await db.aiCall.create({
+      data: {
+        userId: input.userId,
+        kind: taskName,
+        model: task.model,
+        success: ok,
+        errorCode: ok ? null : code,
+        inputTokens: usage.inputTokens,
+        outputTokens: usage.outputTokens,
+        cacheReadTokens: usage.cacheReadTokens,
+        cacheWriteTokens: cacheWriteTokens(usage),
+        durationMs,
+        costMicros,
+        refId: input.refId,
+      },
+    });
+  }
   console.info(
     JSON.stringify({
       event: "bench.call",
@@ -127,6 +144,8 @@ export async function callTailor(input: {
     cacheReadTokens: usage.cacheReadTokens,
     cacheWriteTokens: cacheWriteTokens(usage),
     costUsd: costMicros / 1_000_000,
+    durationMs,
+    billing,
   };
 }
 

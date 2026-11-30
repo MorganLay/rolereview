@@ -33,6 +33,8 @@ export const TailorOptions = z.object({
     .max(EMPHASIS_MAX, { error: strings.jobs.documents.emphasisTooLong })
     .optional(),
   targetProfileId: z.uuid().optional(),
+  /** Which generator wrote this version. Older rows omit it. */
+  pipeline: z.enum(["writer", "legacy"]).optional(),
 });
 
 export const tailorResumeSchema = z.object({
@@ -160,6 +162,8 @@ export const ContentBullet = z.object({
   requirementIds: z.array(z.string()).default([]),
   /** Stable library bullet ids. Empty on resumes saved before wording variants. */
   sourceIds: z.array(z.string()).optional(),
+  /** The user turned this bullet off. A later writer version keeps it off. */
+  userExcluded: z.boolean().optional(),
 });
 
 export const ContentEntry = z.object({
@@ -168,6 +172,8 @@ export const ContentEntry = z.object({
   included: z.boolean(),
   /** Stable library entry id. Absent on resumes saved before wording variants. */
   entryId: z.string().optional(),
+  /** The user turned this entry off. A later writer version keeps it off. */
+  userExcluded: z.boolean().optional(),
   /**
    * Resume-only heading. Omitted on older resumes, which use the library row.
    * Null means the fact is unresolved and must not be invented.

@@ -150,6 +150,7 @@ describe("normalizeAnalyzeOutput", () => {
   }
 
   it("keeps a complete analysis when employment type is UNKNOWN", () => {
+    // The frozen P017 and P018 responses used this shape. The posting named no type.
     const raw = model();
     expect(OutputSchema.safeParse(raw).success).toBe(false);
     const analysis = postProcessAnalyze(

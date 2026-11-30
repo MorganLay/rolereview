@@ -362,7 +362,9 @@ function parseToUnicode(cmap: string): Map<number, string> {
 }
 
 function parseBfRange(body: string, map: Map<number, string>) {
-  const tokens = [...body.matchAll(/<([0-9A-Fa-f\s]+)>|\[|\]/g)];
+  // An empty <> is a glyph with no Unicode. It still occupies its id.
+  // Skipping it shifts every later character onto the wrong glyph.
+  const tokens = [...body.matchAll(/<([0-9A-Fa-f\s]*)>|\[|\]/g)];
   let index = 0;
   while (index < tokens.length) {
     const startTok = tokens[index];
@@ -379,9 +381,10 @@ function parseBfRange(body: string, map: Map<number, string>) {
       index += 3;
       let offset = 0;
       while (index < tokens.length && tokens[index]?.[0] !== "]") {
-        const hex = tokens[index]?.[1];
-        if (hex) {
-          map.set(start + offset, decodeUtf16Hex(hex));
+        const token = tokens[index];
+        const hex = (token?.[1] ?? "").replace(/\s+/g, "");
+        if (token?.[0].startsWith("<")) {
+          if (hex.length > 0 && offset <= end - start) map.set(start + offset, decodeUtf16Hex(hex));
           offset += 1;
         }
         index += 1;

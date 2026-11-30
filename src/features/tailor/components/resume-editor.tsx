@@ -31,6 +31,7 @@ import {
   bulletElementId,
   entryElementId,
   skillElementId,
+  HEADLINE_ELEMENT_ID,
   SKILLS_SECTION_ID,
 } from "@/features/tailor/evidence";
 import { includeEvidence } from "@/features/tailor/requirement-state";
@@ -957,7 +958,9 @@ function ProfileHeader({
             {name ?? profileCopy.emptyName}
           </h2>
           {headline ? (
-            <p className="mt-1 text-sm text-slate">{headline}</p>
+            <p id={HEADLINE_ELEMENT_ID} className="mt-1 text-sm text-slate">
+              {headline}
+            </p>
           ) : null}
         </div>
         <Link

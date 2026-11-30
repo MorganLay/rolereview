@@ -59,6 +59,18 @@ const REASONS: Record<string, string> = {
   fact_conflict: "Two records of this role disagree, and nothing confirmed which fact to print.",
   unresolved_dates: "The dates disagree, so the records stayed separate.",
   confirmation_rejected: "A confirmation did not match the records, so it was ignored.",
+  unknown_source: "The line does not cite a library bullet. It stays, and it is not confirmed.",
+  attribution_conflict: "The line cites a record outside this role. It stays, and it is not confirmed.",
+  unsupported_number: "A number in the line is not in the cited text. It stays, and it is not confirmed.",
+  skill_not_in_role: "The line assigns a skill to this role that the cited text does not state. It stays, and it is not confirmed.",
+  render_unchecked: "The rendered page was not checked against the draft.",
+  render_mismatch: "The rendered page does not contain every included line.",
+  edit_unmapped: "An edited sentence could not be matched to the same evidence, so it was not copied onto another line.",
+  exclusion_unmapped: "An exclusion could not be matched to the same evidence, so another line was not turned off.",
+  credential_retained: "A distinct credential in this record was kept on the page.",
+  repeated_heading: "A line that only repeated the heading was left off.",
+  date_already_in_title: "The heading already states the dates, so they were not printed again.",
+  heading_closed: "An unclosed parenthesis at the end of the heading was closed. No date was added.",
 };
 
 export function explainResumeDecisions(input: {
@@ -234,7 +246,15 @@ function otherNotes(review: readonly ResumeReviewItem[]): string[] {
   ]);
   return review
     .filter((item) => !attached.has(item.code))
-    .map((item) => say(item.reason));
+    .map((item) => {
+      if (item.reason === "unknown_source" && item.ref.startsWith("skill:")) {
+        return `The skill citation “${item.ref.slice("skill:".length)}” does not match a library skill. It is not added to the skills list.`;
+      }
+      if (item.reason === "render_mismatch" && item.ref !== "render") {
+        return `The rendered page does not include “${item.ref}”. The line stays in the editor.`;
+      }
+      return say(item.reason);
+    });
 }
 
 function heading(saved: ContentEntry | undefined, source: SnapshotEntry): string {

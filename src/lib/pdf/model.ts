@@ -84,7 +84,33 @@ export function resumePdfModel(
   };
 }
 
-/** Reading order. The PDF templates render these strings and nothing else. */
+/**
+ * Lines the classic PDF paints, in order.
+ * Employer and location stay on one line. Dates are their own line, as in the template.
+ */
+export function resumeRenderedLines(model: ResumePdfModel): string[] {
+  const lines: string[] = [];
+  if (model.name) lines.push(model.name);
+  if (model.headline) lines.push(model.headline);
+  if (model.contact) lines.push(model.contact);
+  lines.push(...model.links);
+  if (model.summary) lines.push("Summary", model.summary);
+  for (const section of model.sections) {
+    lines.push(section.heading);
+    for (const entry of section.entries) {
+      if (entry.title) lines.push(entry.title);
+      if (entry.dates) lines.push(entry.dates);
+      if (entry.detail) lines.push(entry.detail);
+      else if (!entry.dates && entry.meta) lines.push(entry.meta);
+      if (!entry.title && entry.url) lines.push(entry.url);
+      for (const bullet of entry.bullets) lines.push(`- ${bullet}`);
+    }
+  }
+  if (model.skills.length > 0) lines.push("Skills", ...model.skills);
+  return lines;
+}
+
+/** Reading order for plain text. Dates stay on the employer line. */
 export function resumePdfLines(model: ResumePdfModel): string[] {
   const lines: string[] = [];
   if (model.name) lines.push(model.name);

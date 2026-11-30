@@ -179,6 +179,7 @@ tailorResume({ jobId, length, emphasis, targetProfileId? })
   5 quota = checkQuota(user, "TAILOR") → QUOTA_EXCEEDED       6 PENDING tailored resume for job < 5 min → CONFLICT
   7 create TailoredResume PENDING (version n+1, options, librarySnapshot)
   8 serializeLibrary → text + refMap   9 runStructured(TAILOR) reserves one slot, then calls the model
+  When `TAILOR_PIPELINE` is unset or `writer`, step 9 is the writer only. Steps 10 and 11 are skipped. Deterministic checks name the line and stay on the resume. Edits and explicit exclusions follow library bullet ids. `TAILOR_PIPELINE=legacy` keeps the previous path below. The value is read at process start, so changing it needs a restart locally and a redeploy on Vercel. `WRITER_ONLY_TAILOR` is not a selector. If it is still set, the process does not start. Otherwise:
  10 validateTailorOutput (one repair pass may follow; the repair does not take a second slot)  11 composeResume  12 assembleResumeContent  13 scoreMatch
  14 update TailoredResume READY + JobEvent(RESUME_TAILORED) (+ milestone check in 1.1)   15 revalidate, return { resumeId }
  on error after 7: TailoredResume FAILED (error code), return AI_FAILED

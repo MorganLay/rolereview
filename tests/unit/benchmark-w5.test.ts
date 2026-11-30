@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 import { describe, expect, it } from "vitest";
@@ -29,8 +29,10 @@ const CASES = [
   "P017-J043",
 ];
 
+const savedImport = existsSync(W3) && existsSync(W4);
+
 describe("W5 import check, cuts, and reader defects", () => {
-  it("reports zero missing spans before repair on the five empty repairs", () => {
+  it.skipIf(!savedImport)("reports zero missing spans before repair on the five empty repairs", () => {
     const empty: string[] = [];
     for (const caseId of CASES) {
       const repairPath = path.join(W4, `${caseId}.import.repair.call.json`);
@@ -53,7 +55,7 @@ describe("W5 import check, cuts, and reader defects", () => {
     expect(empty).toHaveLength(5);
   });
 
-  it("keeps a real dropped phrase and does not invent a repair", () => {
+  it.skipIf(!savedImport)("keeps a real dropped phrase and does not invent a repair", () => {
     const testCase = loadCase("P010-J028");
     if (!testCase) throw new Error("P010");
     const resume = prepareEvidence(testCase).evidence.resume;

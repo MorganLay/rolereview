@@ -10,7 +10,7 @@ import type { Requirement } from "@/features/jobs/schemas";
 import type { LibrarySnapshot } from "@/features/library/schemas";
 
 import { factConflictDetails, type FactConflictDetail } from "./conflicts";
-import { bulletElementId, entryElementId } from "./evidence";
+import { bulletElementId, entryElementId, HEADLINE_ELEMENT_ID, SKILLS_SECTION_ID } from "./evidence";
 import { groupMembers } from "./stints";
 import { sameWording } from "./grounding";
 import { restoreGapText } from "@/features/jobs/requirement-text";
@@ -121,6 +121,33 @@ export function tailoringOverview(input: {
     .filter((gap) => gap.length > 0)
     .slice(0, 3);
 
+  const notes = decisions({
+    role,
+    summaryUpdated,
+    librarySummary: input.snapshot.profile.summary?.trim() ?? "",
+    lead,
+    includedExperience: entries.filter((entry) => entry.included && entry.kind === "EXPERIENCE"),
+    projects,
+    rewritten: changed,
+    omittedEntries,
+    omittedBullets: omittedBullets.length,
+    combinedRefs: new Set(
+      (input.content.review ?? [])
+        .filter((item) => item.reason === "same_role")
+        .map((item) => item.ref),
+    ),
+    pageNote: pageNote(input.content),
+    reverted,
+    gaps,
+    conflicts: conflictDetails,
+    conflictFallback: conflictDetails.length === 0 ? conflictCount : 0,
+    shorter:
+      input.content.pageLimit === 2 &&
+      (input.content.review ?? []).some((item) => item.reason === "within_ceiling"),
+    automatic: automaticLength(input.content),
+  });
+  notes.unshift(...openCheckDecisions(input.content, input.snapshot));
+
   return {
     strategy,
     line: summaryLine({
@@ -138,31 +165,7 @@ export function tailoringOverview(input: {
       omittedEntries: omittedEntries.length,
       omittedBullets: omittedBullets.length,
     }),
-    decisions: decisions({
-      role,
-      summaryUpdated,
-      librarySummary: input.snapshot.profile.summary?.trim() ?? "",
-      lead,
-      includedExperience: entries.filter((entry) => entry.included && entry.kind === "EXPERIENCE"),
-      projects,
-      rewritten: changed,
-      omittedEntries,
-      omittedBullets: omittedBullets.length,
-      combinedRefs: new Set(
-        (input.content.review ?? [])
-          .filter((item) => item.reason === "same_role")
-          .map((item) => item.ref),
-      ),
-      pageNote: pageNote(input.content),
-      reverted,
-      gaps,
-      conflicts: conflictDetails,
-      conflictFallback: conflictDetails.length === 0 ? conflictCount : 0,
-      shorter:
-        input.content.pageLimit === 2 &&
-        (input.content.review ?? []).some((item) => item.reason === "within_ceiling"),
-      automatic: automaticLength(input.content),
-    }),
+    decisions: notes,
   };
 }
 
@@ -599,4 +602,152 @@ function clip(text: string, max: number): string {
   const flat = text.replace(/\s+/g, " ").trim();
   if (flat.length <= max) return flat;
   return `${flat.slice(0, max - 1).trimEnd()}…`;
+}
+
+const CITATION_REASONS = new Set(["unknown_source", "attribution_conflict"]);
+const CLAIM_REASONS = new Set(["unsupported_number", "skill_not_in_role"]);
+const RENDER_REASONS = new Set(["render_mismatch", "render_unchecked"]);
+const CARRY_REASONS = new Set(["edit_unmapped", "exclusion_unmapped"]);
+
+function openCheckDecisions(content: ResumeContent, snapshot: LibrarySnapshot): OverviewDecision[] {
+  const decisions: OverviewDecision[] = [];
+  for (const [index, item] of (content.review ?? []).entries()) {
+    const decision = describeOpenCheck(item, content, snapshot, index);
+    if (decision) decisions.push(decision);
+  }
+  return decisions;
+}
+
+function describeOpenCheck(
+  item: { ref: string; reason: string },
+  content: ResumeContent,
+  snapshot: LibrarySnapshot,
+  index: number,
+): OverviewDecision | null {
+  const quoted = clip(checkSubject(item, content, snapshot), 120);
+  if (item.reason === "unknown_source" && (item.ref === "skills" || item.ref.startsWith("skill:"))) {
+    const cited = item.ref.startsWith("skill:") ? item.ref.slice("skill:".length) : item.ref;
+    return {
+      id: `check-${index}`,
+      heading: copy.citationHeading,
+      body: copy.unknownSkill(cited || "skills"),
+      links: [{ label: skillCopyLabel(cited), elementId: SKILLS_SECTION_ID }],
+    };
+  }
+  if (CITATION_REASONS.has(item.reason)) {
+    return {
+      id: `check-${index}`,
+      heading: copy.citationHeading,
+      body: item.reason === "attribution_conflict" ? copy.outsideCitation(quoted) : copy.unknownCitation(quoted),
+      links: checkLinks(item, content, snapshot),
+    };
+  }
+  if (CLAIM_REASONS.has(item.reason)) {
+    return {
+      id: `check-${index}`,
+      heading: copy.claimHeading,
+      body: item.reason === "unsupported_number" ? copy.unsupportedNumber(quoted) : copy.skillNotInRole(quoted),
+      links: checkLinks(item, content, snapshot),
+    };
+  }
+  if (item.reason === "render_unchecked") {
+    return {
+      id: `check-${index}`,
+      heading: copy.renderHeading,
+      body: copy.renderUnchecked,
+      links: [],
+    };
+  }
+  if (RENDER_REASONS.has(item.reason)) {
+    const links = renderLinks(item.ref, content, snapshot);
+    return {
+      id: `check-${index}`,
+      heading: copy.renderHeading,
+      body: copy.renderMissing(quoted),
+      links,
+    };
+  }
+  if (CARRY_REASONS.has(item.reason)) {
+    return {
+      id: `check-${index}`,
+      heading: copy.carryHeading,
+      body: item.reason === "edit_unmapped" ? copy.editUnmapped(quoted) : copy.exclusionUnmapped(quoted),
+      links: checkLinks(item, content, snapshot),
+    };
+  }
+  return null;
+}
+
+function skillCopyLabel(cited: string): string {
+  const label = cited.trim();
+  return label.length > 0 ? label : "Skills";
+}
+
+function checkSubject(
+  item: { ref: string; reason: string },
+  content: ResumeContent,
+  snapshot: LibrarySnapshot,
+): string {
+  const bullet = findBullet(content, item.ref);
+  if (bullet) return bullet.text;
+  if (item.ref === "headline") return content.headline ?? "Headline";
+  if (item.ref === "summary") return content.summary.text || "Summary";
+  if (item.ref === "render") return "the rendered page";
+  const entry = content.entries.find((row) => row.ref === item.ref);
+  const source = snapshot.entries.find((row) => row.ref === item.ref);
+  if (source) return source.title;
+  if (entry) return entry.ref;
+  return item.ref;
+}
+
+function checkLinks(
+  item: { ref: string },
+  content: ResumeContent,
+  snapshot: LibrarySnapshot,
+): OverviewLink[] {
+  const bullet = findBullet(content, item.ref);
+  if (bullet) return [{ label: clip(bullet.text, 80), elementId: bulletElementId(bullet.id) }];
+  if (item.ref === "headline" || content.headline === item.ref) {
+    return [{ label: clip(content.headline ?? "Headline", 80), elementId: HEADLINE_ELEMENT_ID }];
+  }
+  if (item.ref === "summary") return [{ label: copy.summaryLink, elementId: SUMMARY_SECTION_ID }];
+  const entry = snapshot.entries.find((row) => row.ref === item.ref);
+  if (entry && content.entries.some((row) => row.ref === entry.ref)) {
+    return [{ label: entry.title, elementId: entryElementId(entry.ref) }];
+  }
+  return renderLinks(item.ref, content, snapshot);
+}
+
+function renderLinks(line: string, content: ResumeContent, snapshot: LibrarySnapshot): OverviewLink[] {
+  const needle = line.replace(/\s+/g, " ").trim().toLowerCase();
+  if (needle.length === 0 || needle === "render") return [];
+  for (const entry of content.entries) {
+    for (const bullet of entry.bullets) {
+      if (bullet.text.replace(/\s+/g, " ").trim().toLowerCase() === needle) {
+        return [{ label: clip(bullet.text, 80), elementId: bulletElementId(bullet.id) }];
+      }
+    }
+  }
+  if (content.headline && content.headline.replace(/\s+/g, " ").trim().toLowerCase() === needle) {
+    return [{ label: clip(content.headline, 80), elementId: HEADLINE_ELEMENT_ID }];
+  }
+  if (content.summary.text.replace(/\s+/g, " ").trim().toLowerCase() === needle) {
+    return [{ label: copy.summaryLink, elementId: SUMMARY_SECTION_ID }];
+  }
+  for (const source of snapshot.entries) {
+    if (!content.entries.some((row) => row.ref === source.ref)) continue;
+    const detail = [source.organization, source.location].filter((part) => part && part.trim().length > 0).join(" · ");
+    if (source.title.trim().toLowerCase() === needle || detail.toLowerCase() === needle) {
+      return [{ label: source.title, elementId: entryElementId(source.ref) }];
+    }
+  }
+  return [];
+}
+
+function findBullet(content: ResumeContent, ref: string): ContentBullet | undefined {
+  for (const entry of content.entries) {
+    const bullet = entry.bullets.find((item) => item.id === ref);
+    if (bullet) return bullet;
+  }
+  return undefined;
 }

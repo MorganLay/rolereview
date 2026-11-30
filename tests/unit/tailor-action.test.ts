@@ -1,12 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { checkQuota, runStructured, requireUserForAction, revalidatePath, getLibrary } =
+const { checkQuota, runStructured, requireUserForAction, revalidatePath, getLibrary, tailorPipeline } =
   vi.hoisted(() => ({
     checkQuota: vi.fn(),
     runStructured: vi.fn(),
     requireUserForAction: vi.fn(),
     revalidatePath: vi.fn(),
     getLibrary: vi.fn(),
+    tailorPipeline: vi.fn(() => "legacy" as "writer" | "legacy"),
   }));
 
 const { jobFindFirst, resumeFindFirst, resumeUpdate, txFindFirst, txCreate, txUpdate, eventCreate } =
@@ -48,6 +49,10 @@ vi.mock("@/lib/ai/run", () => ({
   modelFailure: (code: string) => (code === "QUOTA_EXCEEDED" ? code : "AI_FAILED"),
 }));
 vi.mock("@/lib/auth", () => ({ requireUserForAction }));
+vi.mock("@/lib/env", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/env")>();
+  return { ...actual, tailorPipeline };
+});
 vi.mock("@/features/library/queries", () => ({ getLibrary }));
 
 import { Prisma } from "@/generated/prisma/client";
@@ -149,6 +154,7 @@ function readyJob(rawText = "Paste the full posting here. ".repeat(12)) {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  tailorPipeline.mockReturnValue("legacy");
   requireUserForAction.mockResolvedValue(user);
   checkQuota.mockResolvedValue({ allowed: true, useBonus: false });
   getLibrary.mockResolvedValue(library());
@@ -185,7 +191,7 @@ describe("tailorResume", () => {
       version: 2,
       status: "PENDING",
       templateId: "classic",
-      options: { length: 1, emphasis: "Bring forward reporting" },
+      options: { length: 1, emphasis: "Bring forward reporting", pipeline: "legacy" },
     });
     const saved = txUpdate.mock.calls[0]?.[0];
     expect(saved.where).toEqual({ id: resumeId, userId: user.id, status: "PENDING" });
@@ -392,6 +398,33 @@ describe("tailorResume", () => {
 
     expect(result).toEqual({ ok: false, error: { code: "AI_FAILED" } });
     expect(resumeUpdate.mock.calls[0]?.[0].data.error).toBe("AI_REFUSED");
+  });
+
+  it("saves the writer draft as its own version and does not call the legacy stages", async () => {
+    tailorPipeline.mockReturnValue("writer");
+    runStructured.mockResolvedValue({
+      ok: true,
+      data: {
+        headline: "Analyst",
+        summary: "Analyst with reporting experience.",
+        sections: [
+          {
+            ref: "E1",
+            lines: [{ id: "b1", text: "Maintained 14 reports.", sourceRefs: ["E1.B1"] }],
+          },
+        ],
+        skillRefs: ["S1"],
+      },
+    });
+
+    const result = await tailorResume({ jobId, length: 1 });
+
+    expect(result).toEqual({ ok: true, data: { resumeId } });
+    expect(runStructured).toHaveBeenCalledTimes(1);
+    expect(txCreate.mock.calls[0]?.[0].data.options.pipeline).toBe("writer");
+    const saved = txUpdate.mock.calls[0]?.[0].data;
+    expect(saved.status).toBe("READY");
+    expect(saved.content.summary.text).toBe("Analyst with reporting experience.");
   });
 
   it("does not call the model when the library has no entries or skills", async () => {

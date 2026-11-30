@@ -13,6 +13,12 @@ Format: **ID — Decision** · Status · Context → Choice → Consequences.
 
 ## Product & scope
 
+**D-37 — The writer is the tailor** · Accepted 2026-11-29
+The frozen 18-pair regression on `experiment/editorial-writer-review` had 10 writer wins, 8 ties, and no production wins. The writer also cost less and returned sooner, with fewer material errors and omissions. That is regression evidence on cases already used in development, not a guarantee that every claim is true, and not a general performance claim. `TAILOR_PIPELINE` selects the path. Unset means `writer`. `legacy` keeps the previous tailor, repair, composition, and page fit, with no code change. A leftover `WRITER_ONLY_TAILOR` does not choose either path: the process refuses to start until it is removed. An invalid `TAILOR_PIPELINE` does the same. The value is read once at startup, so a switch needs a process restart locally and a redeploy on Vercel. Open checks stay on the resume. They do not run the other pipeline.
+
+**D-36 — Writer-only tailoring is off by default** · Superseded by D-37
+The held-out comparison is frozen as regression evidence: seven editorial wins, two ties, and one production execution failure. It was not the reason to replace the tailor.
+
 **D-01 — Rebuild in a new repo instead of refactoring aijobforgev2** · Accepted 2026-10-17
 v2 stores resumes as blobs, has trust-the-client auth, local uploads, Puppeteer, Next 14, and never built tailoring. New repo `rolerefine`; port only ideas, statuses, mammoth usage, v1 landing structure, and v1 test fixtures. v1/v2 stay archived.
 

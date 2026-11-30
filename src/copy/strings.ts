@@ -2333,6 +2333,27 @@ export const strings = {
         expand: "Show the editorial decisions",
         collapse: "Hide the editorial decisions",
         noFurther: "No further editorial notes for this version.",
+        citationHeading: "Citation not confirmed",
+        claimHeading: "Claim not confirmed",
+        renderHeading: "Rendered page",
+        carryHeading: "Not carried over",
+        unknownCitation: (sentence: string) =>
+          `“${sentence}” does not cite a library bullet. It stays on the resume, and it is not confirmed.`,
+        outsideCitation: (sentence: string) =>
+          `“${sentence}” cites a record outside this role. It stays on the resume, and it is not confirmed.`,
+        unknownSkill: (cited: string) =>
+          `The skill citation “${cited}” does not match a library skill. It is not added to the skills list.`,
+        unsupportedNumber: (sentence: string) =>
+          `“${sentence}” uses a number the cited text does not contain. It stays on the resume, and it is not confirmed.`,
+        skillNotInRole: (sentence: string) =>
+          `“${sentence}” names a skill this role’s cited text does not state. It stays on the resume, and it is not confirmed.`,
+        renderMissing: (line: string) =>
+          `The rendered page does not include “${line}”. The line stays in the editor.`,
+        renderUnchecked: "The rendered page was not checked. No line was removed.",
+        editUnmapped: (sentence: string) =>
+          `“${sentence}” was edited, and it could not be matched to the same evidence. It was not copied onto another line.`,
+        exclusionUnmapped: (sentence: string) =>
+          `“${sentence}” was turned off, and it could not be matched to the same evidence. This version did not turn another line off for it.`,
         libraryKept: (role: string) => `This version keeps your library wording for ${role}.`,
         emphasized: (names: string) => `The emphasis for this application is ${names}.`,
         summaryFor: (role: string) => `The summary was rewritten for ${role}`,
