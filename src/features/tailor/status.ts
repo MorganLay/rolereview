@@ -30,11 +30,35 @@ export function tailorRetry(options: unknown): { length: ResumeLengthChoice; emp
   return { length: parsed.data.length, emphasis: parsed.data.emphasis ?? "" };
 }
 
+export type WordingOption = {
+  id: string;
+  text: string;
+};
+
+export type WordingBulletOption = {
+  bulletId: string;
+  libraryText: string;
+  variants: WordingOption[];
+};
+
+export type JobWording = {
+  /** Null means the tailor chooses. */
+  choice: {
+    headlineId: string | null;
+    summaryId: string | null;
+    bullets: { bulletId: string; variantId: string }[];
+  } | null;
+  headlines: WordingOption[];
+  summaries: WordingOption[];
+  bullets: WordingBulletOption[];
+};
+
 export type JobDocuments = {
   canTailor: boolean;
   tailorsLeft: number;
   pending: boolean;
   versions: ResumeVersion[];
+  wording: JobWording;
 };
 
 export function displayedTailorStatus(

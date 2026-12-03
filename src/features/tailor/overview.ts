@@ -81,6 +81,8 @@ export function tailoringOverview(input: {
   content: ResumeContent;
   snapshot: LibrarySnapshot;
   requirements: readonly Requirement[];
+  /** Recorded on the version. Older resumes omit it. */
+  wordingWhy?: string | null;
 }): TailoringOverview {
   const role = input.jobTitle.trim() || copy.thisRole;
   const entries = entryFacts(input.content, input.snapshot, input.requirements);
@@ -100,7 +102,7 @@ export function tailoringOverview(input: {
     .filter((entry) => entry.included)
     .flatMap((entry) => entry.bullets.filter((bullet) => !bullet.included));
 
-  const strategy = strategyText({
+  const aimed = strategyText({
     role,
     summaryUpdated,
     rewritten: changed.length,
@@ -108,6 +110,8 @@ export function tailoringOverview(input: {
     projects,
     emphasis: emphasisLabel(input.content, entries, input.snapshot),
   });
+  const why = input.wordingWhy?.trim() ?? "";
+  const strategy = why.length > 0 ? `${why} ${aimed}` : aimed;
 
   const conflictDetails = factConflictDetails(input.content, input.snapshot);
   const conflictCount =

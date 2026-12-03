@@ -58,6 +58,8 @@ import {
   revisionRoute,
 } from "./revise";
 import { preferSavedWording, variantPrompt } from "./variants";
+import { applyWordingChoice, type ChosenLine } from "./wording-choice";
+import { jobWording } from "./queries";
 import { applyResumeEdit, preserveUserEdits, preserveUserExclusions } from "./content";
 import { TAILOR_STALE_MS } from "./status";
 import { scoreMatch } from "./score";
@@ -139,10 +141,12 @@ export async function tailorResume(
   if (!quota.allowed) return fail("QUOTA_EXCEEDED");
 
   const pipeline = tailorPipeline();
+  const wording = await jobWording(user.id, job.id);
   const options = TailorOptions.parse({
     length: parsed.data.length,
     ...(parsed.data.emphasis ? { emphasis: parsed.data.emphasis } : {}),
     pipeline,
+    wordingWhy: wording.why,
   });
   const now = new Date();
   const serialized = serializeLibrary(library, now.toISOString());
@@ -176,6 +180,7 @@ export async function tailorResume(
         savedWording: variantPrompt(serialized.snapshot, savedWordings),
         sameRole: sameRoleText(serialized.snapshot.entries, serialized.snapshot.takenAt),
         lineage: lineageText(serialized.snapshot.entries, serialized.snapshot.takenAt),
+        chosenLines: wording.lines,
       });
     }
     const result = await runStructured({
@@ -417,7 +422,8 @@ export async function tailorResume(
       previousContent?.success ? previousContent.data : null,
       previousAi?.success ? previousAi.data : null,
     );
-    const content = await settlePageLength(edited, serialized.snapshot, options.length);
+    const fitted = await settlePageLength(edited, serialized.snapshot, options.length);
+    const content = applyWordingChoice(fitted, serialized.snapshot, wording.lines);
     const report = scoreMatch(analysis.data, guard.output.requirementMatches);
     const saved = await db.$transaction(async (tx) => {
       const updated = await tx.tailoredResume.updateMany({
@@ -841,6 +847,7 @@ async function saveWriterResume(input: {
   savedWording: string;
   sameRole: string;
   lineage: string;
+  chosenLines: readonly ChosenLine[];
 }): Promise<ActionResult<TailorResumeResult>> {
   const policy = input.length === "auto" ? "auto" : input.length;
   const request = writerRequest({
@@ -909,6 +916,7 @@ async function saveWriterResume(input: {
     ),
     previousReady,
   );
+  const chosen = applyWordingChoice(edited, input.snapshot, input.chosenLines);
   const report = scoreMatch(input.analysis, []);
   const review = edited.review ?? [];
   const renderChecks = review.filter(
@@ -936,7 +944,7 @@ async function saveWriterResume(input: {
       data: {
         status: "READY",
         aiOutput: toJson(writerAiOutput(prepared.draft)),
-        content: toJson(edited),
+        content: toJson(chosen),
         matchReport: toJson(report),
         matchScore: report.score,
         guardReverts: 0,

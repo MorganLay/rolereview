@@ -480,6 +480,8 @@ model Job {
   archivedAt      DateTime?
   deadline        DateTime?
   notes           String?     @db.Text
+  /// Optional manual wording for this job. Null means tailor chooses.
+  wordingChoice   Json?
 
   // Which documents were actually sent (powers "what's working" analytics)
   submittedResumeId       String? @db.Uuid

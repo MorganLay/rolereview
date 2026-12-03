@@ -10,16 +10,27 @@ const { checkQuota, runStructured, requireUserForAction, revalidatePath, getLibr
     tailorPipeline: vi.fn(() => "legacy" as "writer" | "legacy"),
   }));
 
-const { jobFindFirst, resumeFindFirst, resumeUpdate, txFindFirst, txCreate, txUpdate, eventCreate } =
-  vi.hoisted(() => ({
-    jobFindFirst: vi.fn(),
-    resumeFindFirst: vi.fn(),
-    resumeUpdate: vi.fn(),
-    txFindFirst: vi.fn(),
-    txCreate: vi.fn(),
-    txUpdate: vi.fn(),
-    eventCreate: vi.fn(),
-  }));
+const {
+  jobFindFirst,
+  resumeFindFirst,
+  resumeUpdate,
+  txFindFirst,
+  txCreate,
+  txUpdate,
+  eventCreate,
+  wordingFindMany,
+  bulletFindMany,
+} = vi.hoisted(() => ({
+  jobFindFirst: vi.fn(),
+  resumeFindFirst: vi.fn(),
+  resumeUpdate: vi.fn(),
+  txFindFirst: vi.fn(),
+  txCreate: vi.fn(),
+  txUpdate: vi.fn(),
+  eventCreate: vi.fn(),
+  wordingFindMany: vi.fn(),
+  bulletFindMany: vi.fn(),
+}));
 
 vi.mock("next/cache", () => ({ revalidatePath }));
 
@@ -35,7 +46,8 @@ vi.mock("@/lib/db", () => ({
         jobEvent: { create: eventCreate },
       }),
     job: { findFirst: jobFindFirst },
-    wordingVariant: { findMany: vi.fn().mockResolvedValue([]) },
+    wordingVariant: { findMany: wordingFindMany },
+    bullet: { findMany: bulletFindMany },
     tailoredResume: {
       findFirst: resumeFindFirst,
       updateMany: resumeUpdate,
@@ -159,6 +171,8 @@ beforeEach(() => {
   checkQuota.mockResolvedValue({ allowed: true, useBonus: false });
   getLibrary.mockResolvedValue(library());
   jobFindFirst.mockResolvedValue(readyJob());
+  wordingFindMany.mockResolvedValue([]);
+  bulletFindMany.mockResolvedValue([]);
   txFindFirst.mockImplementation(async (args: { where: { status?: string } }) => {
     if (args.where.status === "PENDING") return null;
     return { version: 1 };
@@ -422,9 +436,57 @@ describe("tailorResume", () => {
     expect(result).toEqual({ ok: true, data: { resumeId } });
     expect(runStructured).toHaveBeenCalledTimes(1);
     expect(txCreate.mock.calls[0]?.[0].data.options.pipeline).toBe("writer");
+    expect(txCreate.mock.calls[0]?.[0].data.options.wordingWhy).toBe(
+      "Wording was chosen automatically from your library for this posting.",
+    );
     const saved = txUpdate.mock.calls[0]?.[0].data;
     expect(saved.status).toBe("READY");
     expect(saved.content.summary.text).toBe("Analyst with reporting experience.");
+  });
+
+  it("uses the approved line saved for this job", async () => {
+    tailorPipeline.mockReturnValue("writer");
+    const variantId = "22222222-2222-4222-8222-222222222222";
+    jobFindFirst.mockResolvedValue({
+      ...readyJob(),
+      wordingChoice: {
+        headlineId: null,
+        summaryId: null,
+        bullets: [{ bulletId: "b1", variantId }],
+      },
+    });
+    wordingFindMany.mockResolvedValue([
+      {
+        id: variantId,
+        kind: "BULLET",
+        bulletId: "b1",
+        jobId: null,
+        text: "Approved report line.",
+      },
+    ]);
+    runStructured.mockResolvedValue({
+      ok: true,
+      data: {
+        headline: "Analyst",
+        summary: "Analyst with reporting experience.",
+        sections: [
+          {
+            ref: "E1",
+            lines: [{ id: "b1", text: "Maintained 14 reports.", sourceRefs: ["E1.B1"] }],
+          },
+        ],
+        skillRefs: ["S1"],
+      },
+    });
+
+    const result = await tailorResume({ jobId, length: 1 });
+
+    expect(result).toEqual({ ok: true, data: { resumeId } });
+    expect(txCreate.mock.calls[0]?.[0].data.options.wordingWhy).toBe(
+      "You chose the wording for this posting.",
+    );
+    const saved = txUpdate.mock.calls[0]?.[0].data;
+    expect(saved.content.entries[0].bullets[0].text).toBe("Approved report line.");
   });
 
   it("does not call the model when the library has no entries or skills", async () => {

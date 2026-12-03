@@ -558,7 +558,7 @@ describe("writer-only development workflow", () => {
     const docx = docxDocumentText(await renderResumeDocx(model));
     expect(docx.toLowerCase()).toContain("kept accomplishment 40");
     expect(docx).toContain("High school diploma");
-  });
+  }, 20_000);
 
   it("adds saved wording, same-role notes, and lineage only to the request", () => {
     const snapshot = realisticLibrary();

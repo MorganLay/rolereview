@@ -188,6 +188,8 @@ Caps for the job page. Blank text stores null. Archive is `archivedAt`, not a st
 | `notes` | 5,000 | null |
 | `closeReason` | 500 | null; stored only when the status select moves into Accepted, Rejected, Withdrawn, or No response |
 
+`wordingChoice` is null when tailor chooses the wording. A saved object is `{ headlineId, summaryId, bullets: [{ bulletId, variantId }] }`. Each id is an approved variant owned by the same user. The headline variant is a library default. A summary or bullet variant may belong to this job. A choice does not change the library text and is not copied to another job.
+
 Salary amounts are whole numbers from 0 through 2,147,483,647. When both are set, the minimum is at most the maximum. Currency is three letters, stored uppercase. Priority is 1–5 or null. Analysis still pre-fills empty classification columns; a value the user has set stays.
 
 ## JSON column shapes
@@ -271,6 +273,7 @@ export const TailorOptions = z.object({
   emphasis: z.string().trim().max(200).optional(),
   targetProfileId: z.string().uuid().optional(),               // R1.1
   pipeline: z.enum(["writer", "legacy"]).optional(),           // which generator wrote this version
+  wordingWhy: z.string().max(240).optional(),                 // one sentence for how wording was chosen
 });
 export const CoverLetterOptions = z.object({
   tone: z.enum(["professional", "warm", "enthusiastic"]).default("professional"),

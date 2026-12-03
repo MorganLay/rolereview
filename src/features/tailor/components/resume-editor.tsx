@@ -677,6 +677,7 @@ export function ResumeEditor({
           content,
           snapshot: workspace.snapshot,
           requirements: workspace.requirements,
+          wordingWhy: workspace.wordingWhy,
         })}
         onOpen={showEvidence}
       />

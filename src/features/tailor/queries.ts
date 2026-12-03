@@ -11,7 +11,13 @@ import { db } from "@/lib/db";
 import { resolveResumeTemplate } from "@/lib/pdf/template";
 
 import type { LibraryEntryOption, ResumeWorkspaceData } from "./content";
-import { MatchReport, ResumeContent } from "./schemas";
+import { MatchReport, ResumeContent, TailorOptions } from "./schemas";
+import {
+  blankWordingChoice,
+  wordingWhy,
+  type ChosenLine,
+  type WordingChoice,
+} from "./wording-choice";
 import {
   displayedTailorStatus,
   tailorRetry,
@@ -82,11 +88,18 @@ export async function getJobDocuments(
     };
   });
 
+  const wording = await jobWording(userId, jobId);
   return {
     canTailor: entries + skills > 0,
     tailorsLeft: quota.remaining,
     pending: versions.some((version) => version.status === "PENDING"),
     versions,
+    wording: {
+      choice: wording.choice,
+      headlines: wording.headlines,
+      summaries: wording.summaries,
+      bullets: wording.bullets,
+    },
   };
 }
 
@@ -117,6 +130,7 @@ export async function getResumeWorkspace(
         content: true,
         librarySnapshot: true,
         matchReport: true,
+        options: true,
         job: {
           select: {
             title: true,
@@ -184,6 +198,7 @@ export async function getResumeWorkspace(
       ? formatJobInstant(row.submittedAt.toISOString(), row.user.timezone || "America/Toronto")
       : null,
     jobStatus: row.job.status,
+    wordingWhy: TailorOptions.safeParse(row.options ?? {}).data?.wordingWhy ?? null,
     templates: {
       modern: can({ plan }, "template:modern"),
       compact: can({ plan }, "template:compact"),
@@ -193,6 +208,122 @@ export async function getResumeWorkspace(
 }
 
 /** Same order as the library page: section, then sort order. */
+export type ResolvedWording = {
+  choice: WordingChoice | null;
+  lines: ChosenLine[];
+  why: string;
+  headlines: { id: string; text: string }[];
+  summaries: { id: string; text: string }[];
+  bullets: { bulletId: string; libraryText: string; variants: { id: string; text: string }[] }[];
+};
+
+/** Approved lines for this job, and the manual choice when one is saved. */
+export async function jobWording(userId: string, jobId: string): Promise<ResolvedWording> {
+  const [job, variants, libraryBullets] = await Promise.all([
+    db.job.findFirst({
+      where: { id: jobId, userId },
+      select: { wordingChoice: true },
+    }),
+    db.wordingVariant.findMany({
+      where: {
+        userId,
+        status: "APPROVED",
+        OR: [{ jobId: null }, { jobId }],
+      },
+      select: { id: true, kind: true, bulletId: true, jobId: true, text: true },
+      orderBy: { createdAt: "asc" },
+    }),
+    db.bullet.findMany({
+      where: { userId },
+      select: { id: true, text: true },
+    }),
+  ]);
+  const saved = blankWordingChoice(readChoice(job?.wordingChoice));
+  const byId = new Map(variants.map((variant) => [variant.id, variant]));
+  const lines: ChosenLine[] = [];
+  const headline = saved?.headlineId ? byId.get(saved.headlineId) : undefined;
+  if (headline && headline.kind === "HEADLINE" && headline.jobId === null) {
+    lines.push({ id: headline.id, kind: "HEADLINE", bulletId: null, text: headline.text });
+  }
+  const summary = saved?.summaryId ? byId.get(saved.summaryId) : undefined;
+  if (summary && summary.kind === "SUMMARY" && (summary.jobId === null || summary.jobId === jobId)) {
+    lines.push({ id: summary.id, kind: "SUMMARY", bulletId: null, text: summary.text });
+  }
+  const bulletChoices: { bulletId: string; variantId: string }[] = [];
+  for (const pick of saved?.bullets ?? []) {
+    const variant = byId.get(pick.variantId);
+    if (
+      !variant ||
+      variant.kind !== "BULLET" ||
+      variant.bulletId !== pick.bulletId ||
+      (variant.jobId !== null && variant.jobId !== jobId)
+    ) {
+      continue;
+    }
+    lines.push({
+      id: variant.id,
+      kind: "BULLET",
+      bulletId: pick.bulletId,
+      text: variant.text,
+    });
+    bulletChoices.push(pick);
+  }
+  const choice =
+    saved && lines.length > 0
+      ? {
+          headlineId: lines.some((line) => line.kind === "HEADLINE") ? saved.headlineId : null,
+          summaryId: lines.some((line) => line.kind === "SUMMARY") ? saved.summaryId : null,
+          bullets: bulletChoices,
+        }
+      : null;
+  const textByBullet = new Map(libraryBullets.map((bullet) => [bullet.id, bullet.text]));
+  const grouped = new Map<string, { id: string; text: string }[]>();
+  for (const variant of variants) {
+    if (variant.kind !== "BULLET" || !variant.bulletId) continue;
+    const list = grouped.get(variant.bulletId) ?? [];
+    list.push({ id: variant.id, text: variant.text });
+    grouped.set(variant.bulletId, list);
+  }
+  return {
+    choice: choice && (choice.headlineId || choice.summaryId || choice.bullets.length > 0) ? choice : null,
+    lines: choice ? lines : [],
+    why: wordingWhy(choice && lines.length > 0 ? choice : null, variants.length > 0),
+    headlines: variants
+      .filter((variant) => variant.kind === "HEADLINE" && variant.jobId === null)
+      .map((variant) => ({ id: variant.id, text: variant.text })),
+    summaries: variants
+      .filter((variant) => variant.kind === "SUMMARY")
+      .map((variant) => ({ id: variant.id, text: variant.text })),
+    bullets: [...grouped.entries()].map(([bulletId, options]) => ({
+      bulletId,
+      libraryText: textByBullet.get(bulletId) ?? "",
+      variants: options,
+    })),
+  };
+}
+
+function readChoice(value: unknown): WordingChoice {
+  if (!value || typeof value !== "object") {
+    return { headlineId: null, summaryId: null, bullets: [] };
+  }
+  const row = value as {
+    headlineId?: unknown;
+    summaryId?: unknown;
+    bullets?: unknown;
+  };
+  const bullets = Array.isArray(row.bullets) ? row.bullets : [];
+  return {
+    headlineId: typeof row.headlineId === "string" ? row.headlineId : null,
+    summaryId: typeof row.summaryId === "string" ? row.summaryId : null,
+    bullets: bullets.flatMap((item) => {
+      if (!item || typeof item !== "object") return [];
+      const pick = item as { bulletId?: unknown; variantId?: unknown };
+      if (typeof pick.bulletId !== "string" || typeof pick.variantId !== "string") return [];
+      return [{ bulletId: pick.bulletId, variantId: pick.variantId }];
+    }),
+  };
+}
+
 function sortLibraryEntries(
   entries: (LibraryEntryOption & { sortOrder: number })[],
 ): LibraryEntryOption[] {

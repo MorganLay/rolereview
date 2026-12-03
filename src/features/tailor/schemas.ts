@@ -35,6 +35,8 @@ export const TailorOptions = z.object({
   targetProfileId: z.uuid().optional(),
   /** Which generator wrote this version. Older rows omit it. */
   pipeline: z.enum(["writer", "legacy"]).optional(),
+  /** One sentence for how the wording was chosen. Older rows omit it. */
+  wordingWhy: z.string().max(240).optional(),
 });
 
 export const tailorResumeSchema = z.object({

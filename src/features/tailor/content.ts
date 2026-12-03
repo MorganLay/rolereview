@@ -78,6 +78,8 @@ export type ResumeWorkspaceData = {
   submittedOn: string | null;
   /** Current job status. The Applied prompt is only offered from SAVED. */
   jobStatus: string;
+  /** One sentence for the wording used on this version. Older resumes omit it. */
+  wordingWhy?: string | null;
   templates: ResumeTemplateAccess;
 };
 
