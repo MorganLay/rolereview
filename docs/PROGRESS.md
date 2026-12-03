@@ -136,6 +136,7 @@ Status: `[ ]` not started · `[~]` in progress · `[x]` done
 
 ## Notes
 
+- **2026-12-03 Wording choice:** TR.2 stays the next beta task. Tailor keeps choosing the headline, summary, and bullet wording automatically. A manual pick for one job is optional.
 - **2026-11-29 Writer default:** The frozen 18-pair regression is the reason the writer is the tailor. `TAILOR_PIPELINE=legacy` keeps the previous path. The comparison folder is unchanged. PDF line breaks and the analysis `UNKNOWN` employment type were fixed after that run and are not part of its scores.
 - **2026-11-27 Held-out regression:** The ten-case run is frozen. Seven writer drafts beat production, two were ties, and P018's production analysis failed. `WRITER_ONLY_TAILOR` stays off. The production tailor is unchanged. Not a task yet.
 - **2026-11-27 Held-out comparison prepared:** The four-arm held-out run is ready and has not been sent. A review with nothing blocking is reported as "no blocking findings detected," which is not a certification. P001's food-plant attribution and P011's stored date are diagnostic misses in `benchmarks/editorial/DIAGNOSTIC-MISSES.md` and are not prompt text. Not a task yet.

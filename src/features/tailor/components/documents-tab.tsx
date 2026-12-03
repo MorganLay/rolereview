@@ -13,6 +13,7 @@ import { strings } from "@/copy/strings";
 import type { ResumeLengthChoice } from "@/features/tailor/schemas";
 
 import { rateTailoredResume, tailorResume } from "../actions";
+import { WordingChoiceForm } from "./wording-choice";
 import type { JobDocuments, ResumeVersion } from "../status";
 import { resumeTemplateLabel } from "../template-label";
 import { TailorDialog } from "./tailor-dialog";
@@ -139,6 +140,7 @@ export function DocumentsTab({
           >
             {strings.actions.tailorResume}
           </Button>
+          <WordingChoiceForm jobId={jobId} wording={documents.wording} />
         </div>
       )}
       {cards.length === 0 && !showProgress ? (
