@@ -135,6 +135,8 @@ export function tailoringOverview(input: {
     rewritten: changed,
     omittedEntries,
     omittedBullets: omittedBullets.length,
+    review: input.content.review ?? [],
+    roles: entries,
     combinedRefs: new Set(
       (input.content.review ?? [])
         .filter((item) => item.reason === "same_role")
@@ -272,6 +274,8 @@ function decisions(input: {
   rewritten: BulletFact[];
   omittedEntries: EntryFact[];
   omittedBullets: number;
+  review: readonly { ref: string; reason: string }[];
+  roles: readonly EntryFact[];
   combinedRefs: ReadonlySet<string>;
   pageNote: string;
   reverted: BulletFact[];
@@ -328,7 +332,14 @@ function decisions(input: {
     items.push({
       id: "omitted",
       heading: copy.omittedHeading,
-      body: omittedBody(input.omittedEntries, input.omittedBullets, input.combinedRefs, input.pageNote),
+      body: omittedBody(
+        input.omittedEntries,
+        input.omittedBullets,
+        input.combinedRefs,
+        input.pageNote,
+        input.review,
+        input.roles,
+      ),
       links: input.omittedEntries.slice(0, MAX_NAMED).map(entryLink),
     });
   }
@@ -365,6 +376,14 @@ function decisions(input: {
       id: "conflicts",
       heading: copy.conflictsHeading,
       body: copy.conflictsUnnamed(input.conflictFallback),
+      links: [],
+    });
+  }
+  if (input.review.some((item) => item.reason === "page_overflow")) {
+    items.push({
+      id: "page-overflow",
+      heading: copy.lengthHeading,
+      body: copy.pageOverflow,
       links: [],
     });
   }
@@ -432,7 +451,6 @@ function automaticLength(content: ResumeContent): "one" | "two" | "sparse" | nul
 
 function pageNote(content: ResumeContent): string {
   const reasons = new Set((content.review ?? []).map((item) => item.reason));
-  if (reasons.has("page_overflow")) return copy.pageOverflow;
   if (reasons.has("page_budget")) return copy.pageBudget;
   return "";
 }
@@ -442,17 +460,43 @@ function omittedBody(
   bullets: number,
   combinedRefs: ReadonlySet<string>,
   page: string,
+  review: readonly { ref: string; reason: string }[],
+  roles: readonly EntryFact[],
 ): string {
   const combined = entries.filter((entry) => combinedRefs.has(entry.ref));
   const other = entries.filter((entry) => !combinedRefs.has(entry.ref));
+  const reasoned = other.flatMap((entry) => {
+    const sentence = leftOffSentence(entry, review, roles);
+    return sentence ? [sentence] : [];
+  });
+  const plain = other.filter((entry) => leftOffSentence(entry, review, roles) === null);
   const sentences = [
-    namedOmission(other, false),
+    ...reasoned,
+    namedOmission(plain, false),
     namedOmission(combined, true),
     bullets > 0 ? copy.bulletsOmitted(bullets) : "",
     page,
     copy.omittedStays,
   ];
   return sentences.filter((part) => part.length > 0).join(" ");
+}
+
+function leftOffSentence(
+  entry: EntryFact,
+  review: readonly { ref: string; reason: string }[],
+  roles: readonly EntryFact[],
+): string | null {
+  const item = review.find((note) => note.ref === entry.ref || note.ref.startsWith(`${entry.ref}@`));
+  if (!item) return null;
+  if (item.reason === "left_off_unrelated") return copy.leftOffUnrelated(entry.label);
+  if (item.reason === "left_off_overlap") return copy.leftOffOverlap(entry.label);
+  if (item.reason === "left_off_kept") return copy.leftOffKept(entry.label);
+  if (item.reason === "left_off_closer") {
+    const closerRef = item.ref.split("@")[1] ?? "";
+    const closer = roles.find((role) => role.ref === closerRef);
+    return copy.leftOffCloser(entry.label, closer?.label ?? "Another role");
+  }
+  return null;
 }
 
 function namedOmission(entries: EntryFact[], combined: boolean): string {
@@ -609,7 +653,7 @@ function clip(text: string, max: number): string {
 }
 
 const CITATION_REASONS = new Set(["unknown_source", "attribution_conflict"]);
-const CLAIM_REASONS = new Set(["unsupported_number", "skill_not_in_role"]);
+const CLAIM_REASONS = new Set(["unsupported_number", "unsupported_action", "skill_not_in_role"]);
 const RENDER_REASONS = new Set(["render_mismatch", "render_unchecked"]);
 const CARRY_REASONS = new Set(["edit_unmapped", "exclusion_unmapped"]);
 
@@ -646,11 +690,25 @@ function describeOpenCheck(
       links: checkLinks(item, content, snapshot),
     };
   }
+  if (item.reason === "credential_left_off") {
+    const name = item.ref.startsWith("cred:") ? item.ref.slice("cred:".length) : item.ref;
+    return {
+      id: `check-${index}`,
+      heading: copy.claimHeading,
+      body: copy.credentialLeftOff(name || "This credential"),
+      links: credentialLinks(name, content, snapshot),
+    };
+  }
   if (CLAIM_REASONS.has(item.reason)) {
     return {
       id: `check-${index}`,
       heading: copy.claimHeading,
-      body: item.reason === "unsupported_number" ? copy.unsupportedNumber(quoted) : copy.skillNotInRole(quoted),
+      body:
+        item.reason === "unsupported_number"
+          ? copy.unsupportedNumber(quoted)
+          : item.reason === "unsupported_action"
+            ? copy.unsupportedAction(quoted)
+            : copy.skillNotInRole(quoted),
       links: checkLinks(item, content, snapshot),
     };
   }
@@ -702,6 +760,18 @@ function checkSubject(
   if (source) return source.title;
   if (entry) return entry.ref;
   return item.ref;
+}
+
+function credentialLinks(name: string, content: ResumeContent, snapshot: LibrarySnapshot): OverviewLink[] {
+  const needle = name.trim().toLowerCase();
+  if (needle.length === 0) return [];
+  for (const source of snapshot.entries) {
+    const haystack = [source.title, ...source.bullets.map((bullet) => bullet.text)].join("\n").toLowerCase();
+    if (!haystack.includes(needle)) continue;
+    if (!content.entries.some((entry) => entry.ref === source.ref)) continue;
+    return [{ label: source.title, elementId: entryElementId(source.ref) }];
+  }
+  return [];
 }
 
 function checkLinks(

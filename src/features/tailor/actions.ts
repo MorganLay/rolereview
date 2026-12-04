@@ -78,9 +78,9 @@ import {
 } from "./schemas";
 import { validateTailorOutput } from "./validate";
 import {
+  applyWriterMeasurement,
   prepareWriterResume,
   readWriterDraft,
-  withRenderStatus,
   writerAiOutput,
   WRITER_UNRESOLVED,
   writerIncludedLines,
@@ -877,7 +877,7 @@ async function saveWriterResume(input: {
     revalidateJob(input.jobId);
     return fail("AI_FAILED");
   }
-  const prepared = prepareWriterResume(draft, input.snapshot, pageCeiling(input.length));
+  const prepared = prepareWriterResume(draft, input.snapshot, pageCeiling(input.length), input.posting);
   let content = prepared.content;
   try {
     const [{ measureContent }, { pdfPlainText }] = await Promise.all([
@@ -891,9 +891,13 @@ async function saveWriterResume(input: {
       writerIncludedLines(prepared.draft),
       pdfPlainText,
     );
-    content = withRenderStatus(content, measured.textAgrees, measured.missingLines ?? []);
+    content = applyWriterMeasurement(content, {
+      agrees: measured.textAgrees,
+      missing: measured.missingLines ?? [],
+      overflow: measured.overflow,
+    });
   } catch {
-    content = withRenderStatus(content, null);
+    content = applyWriterMeasurement(content, { agrees: null, overflow: false });
   }
   const previous = await db.tailoredResume.findFirst({
     where: {

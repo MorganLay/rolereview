@@ -16,6 +16,8 @@ import { readDraft } from "../../../benchmarks/editorial/schema";
 import { writerSystem, writerUser } from "../../../benchmarks/editorial/prompts";
 import type { PagePolicy, WriterDraft } from "../../../benchmarks/editorial/types";
 
+import { overstatedSummarySentence, statesUnsupportedAction } from "./action-support";
+
 import type { ResumeContent, ResumeReviewItem, ValidatedTailorOutput } from "./schemas";
 import { ResumeContent as ResumeContentSchema } from "./schemas";
 
@@ -26,6 +28,7 @@ export const WRITER_UNRESOLVED = [
   "unknown_source",
   "attribution_conflict",
   "unsupported_number",
+  "unsupported_action",
   "skill_not_in_role",
   "render_unchecked",
   "render_mismatch",
@@ -109,6 +112,7 @@ export function prepareWriterResume(
   draft: WriterDraft,
   snapshot: LibrarySnapshot,
   pageLimit: 1 | 2,
+  posting = "",
 ): { content: ResumeContent; draft: WriterDraft; unresolved: number } {
   const checked = checkStructure(draft, snapshot);
   const content = draftToContent(checked.draft, snapshot, pageLimit);
@@ -166,7 +170,19 @@ export function prepareWriterResume(
     const corpus = citedText(line.sourceRefs, source, snapshot);
     const missing = skillsMissing(line.text, corpus, snapshot.skills.map((skill) => skill.name));
     if (missing.length > 0) review.push(note(line.id, "skill_not_in_role"));
+    if (statesUnsupportedAction(line.text, [corpus])) review.push(note(line.id, "unsupported_action"));
   }
+
+  const overstated = overstatedSummarySentence(
+    checked.draft.summary,
+    snapshot.entries.map((entry) => ({
+      corpus: [entry.title, entry.organization ?? "", ...entry.bullets.map((bullet) => bullet.text)].join("\n"),
+    })),
+  );
+  if (overstated) review.push(note("summary", "unsupported_action"));
+
+  review.push(...omissionNotes(entries, snapshot, posting));
+  review.push(...credentialNotes(entries, snapshot, posting, content));
 
   const prepared = ResumeContentSchema.parse({
     ...content,
@@ -180,6 +196,21 @@ export function prepareWriterResume(
       (WRITER_UNRESOLVED as readonly string[]).includes(item.reason),
     ).length ?? 0,
   };
+}
+
+/** Records a page over the ceiling. Lines stay. A resume that fits is unchanged. */
+export function withPageOverflow(content: ResumeContent, overflow: boolean): ResumeContent {
+  if (!overflow) return content;
+  if (content.review?.some((item) => item.reason === "page_overflow")) return content;
+  const review = [...(content.review ?? []), note("page", "page_overflow")].slice(0, 80);
+  return ResumeContentSchema.parse({ ...content, review });
+}
+
+export function applyWriterMeasurement(
+  content: ResumeContent,
+  measured: { agrees: boolean | null; missing?: readonly string[]; overflow: boolean },
+): ResumeContent {
+  return withPageOverflow(withRenderStatus(content, measured.agrees, measured.missing ?? []), measured.overflow);
 }
 
 export function withRenderStatus(
@@ -216,6 +247,146 @@ export function writerAiOutput(draft: WriterDraft): ValidatedTailorOutput {
     requirementMatches: [],
   };
 }
+
+function omissionNotes(
+  entries: ResumeContent["entries"],
+  snapshot: LibrarySnapshot,
+  posting: string,
+): ResumeReviewItem[] {
+  const postingTerms = terms(posting);
+  const notes: ResumeReviewItem[] = [];
+  for (const entry of entries) {
+    if (entry.included) continue;
+    const source = snapshot.entries.find((item) => item.ref === entry.ref);
+    if (!source || source.kind !== "EXPERIENCE") continue;
+    if (postingTerms.size === 0) {
+      notes.push(note(entry.ref, "left_off_kept"));
+      continue;
+    }
+    const mine = sharedTerms(postingTerms, terms(entryCorpus(source)));
+    if (mine === 0) {
+      notes.push(note(entry.ref, "left_off_unrelated"));
+      continue;
+    }
+    let closer: { ref: string; count: number } | null = null;
+    for (const other of entries) {
+      if (!other.included) continue;
+      const otherSource = snapshot.entries.find((item) => item.ref === other.ref);
+      if (!otherSource || otherSource.kind !== "EXPERIENCE") continue;
+      const count = sharedTerms(postingTerms, terms(entryCorpus(otherSource)));
+      if (count > mine && (closer === null || count > closer.count)) closer = { ref: other.ref, count };
+    }
+    notes.push(
+      closer
+        ? note(`${entry.ref}@${closer.ref}`.slice(0, 80), "left_off_closer")
+        : note(entry.ref, "left_off_overlap"),
+    );
+  }
+  return notes;
+}
+
+function credentialNotes(
+  entries: ResumeContent["entries"],
+  snapshot: LibrarySnapshot,
+  posting: string,
+  content: ResumeContent,
+): ResumeReviewItem[] {
+  if (posting.trim().length === 0) return [];
+  const visible = [
+    content.headline ?? "",
+    content.summary.included ? content.summary.text : "",
+    ...entries.flatMap((entry) => {
+      if (!entry.included) return [];
+      const source = snapshot.entries.find((item) => item.ref === entry.ref);
+      return [
+        source?.title ?? "",
+        source?.organization ?? "",
+        ...entry.bullets.filter((bullet) => bullet.included).map((bullet) => bullet.text),
+      ];
+    }),
+    ...content.skills.flatMap((group) => group.names),
+  ].join("\n");
+  const phrases = new Set<string>();
+  for (const skill of snapshot.skills) {
+    const phrase = credentialPhrase(skill.name);
+    if (phrase) phrases.add(phrase);
+  }
+  for (const source of snapshot.entries) {
+    if (source.kind !== "EDUCATION" && source.kind !== "CERTIFICATION") continue;
+    const title = credentialPhrase(source.title);
+    if (title) phrases.add(title);
+    for (const bullet of source.bullets) {
+      const phrase = credentialPhrase(bullet.text);
+      if (phrase) phrases.add(phrase);
+    }
+  }
+  const notes: ResumeReviewItem[] = [];
+  for (const phrase of phrases) {
+    if (!containsPhrase(posting, phrase) || containsPhrase(visible, phrase)) continue;
+    notes.push(note(`cred:${phrase}`.slice(0, 80), "credential_left_off"));
+  }
+  return notes;
+}
+
+function credentialPhrase(text: string): string | null {
+  const trimmed = text.replace(/\s+/g, " ").trim();
+  if (!CREDENTIAL_WORD.test(trimmed)) return null;
+  const clause = trimmed.split(",")[0]?.trim() ?? trimmed;
+  if (clause.length < 4 || clause.length > 60) return null;
+  if (/^(?:licence|license|diploma|certificate|certification)$/i.test(clause)) return null;
+  return clause;
+}
+
+function containsPhrase(text: string, phrase: string): boolean {
+  const body = phrase
+    .trim()
+    .toLowerCase()
+    .replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+    .replace(/\s+/g, "\\s+");
+  return new RegExp(`(?:^|[^a-z0-9])${body}(?=$|[^a-z0-9])`, "i").test(text.toLowerCase());
+}
+
+function entryCorpus(entry: LibrarySnapshot["entries"][number]): string {
+  return [entry.title, entry.organization ?? "", ...entry.bullets.map((bullet) => bullet.text)].join("\n");
+}
+
+const TERM_STOP = new Set([
+  "with",
+  "from",
+  "that",
+  "this",
+  "have",
+  "been",
+  "were",
+  "your",
+  "their",
+  "into",
+  "over",
+  "than",
+  "then",
+  "them",
+  "they",
+  "and",
+  "the",
+  "for",
+  "role",
+  "work",
+  "using",
+]);
+
+function terms(text: string): Set<string> {
+  const found = text.toLowerCase().match(/[a-z][a-z0-9+#.]{3,}/g) ?? [];
+  return new Set(found.filter((word) => !TERM_STOP.has(word)));
+}
+
+function sharedTerms(posting: Set<string>, entry: Set<string>): number {
+  let count = 0;
+  for (const word of entry) if (posting.has(word)) count += 1;
+  return count;
+}
+
+const CREDENTIAL_WORD =
+  /\b(?:diploma|certificate|certification|licence|license)\b|\b(?:A\.?A\.?|A\.?S\.?|B\.?A\.?|B\.?S\.?|B\.?B\.?A\.?|M\.?A\.?|M\.?S\.?|M\.?B\.?A\.?|Ph\.?D\.?|J\.?D\.?)\b/i;
 
 function note(ref: string, reason: string): ResumeReviewItem {
   return { code: "PRESENTATION", severity: "warning", ref: ref.slice(0, 80), reason };

@@ -123,9 +123,9 @@ Status: `[ ]` not started · `[~]` in progress · `[x]` done
 - [x] **TR.7** Start from an empty library
 - Phase R is done. A linked inbox stays a note.
 
-## Tailoring experiment (not the beta queue)
-- [ ] **TB.1** Model-led resume tailoring
-- The formal beta is T13.5a. This experiment does not change the live tailor.
+## Writer gaps (not the beta queue)
+- [x] **TB.1** Writer tailoring gaps
+- The formal beta is T13.5a. Model-led stays a closed benchmark (D-38).
 
 ## Production and launch
 - [x] **T13.4b** Separate production environment
@@ -136,6 +136,7 @@ Status: `[ ]` not started · `[~]` in progress · `[x]` done
 
 ## Notes
 
+- **2026-12-04 TB.1:** The writer names an overstated action, a posting credential left off the page, a measured resume over the ceiling, and why a role was left off. The line stays, the skills list is not filled in, and the library row stays. Close-out lint, typecheck, and tests passed. The saved P001 food-plant summary is named. A live tailor was not sent.
 - **2026-12-04 TR.7:** An empty library asks for a role, then a bullet the person types. Saving stores that role and does not call the model. Import and Add manually stay. The sign-in email was unchanged. Checked signed in at desktop width and at 375px. The test role was removed, and Returning was loaded afterward.
 - **2026-12-04 TR.6:** The renewal explanation is its own block under the price buttons. "2 extra" and "Up to 40 a day" sit clear of the bars. Checked signed in at desktop width and at 375px. Currency was switched to CA$ and set back to US$. The upgrade dialog still uses one paragraph.
 - **2026-12-04 TR.5:** A new job with no date starts 7 days out, and the reminder is 3 days before. Preferences set to none leaves Deadline empty. Clearing the date on a job dismisses that reminder. The checked account was set back to 7. A live analysis was not sent.

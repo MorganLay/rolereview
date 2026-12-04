@@ -13,6 +13,11 @@ Format: **ID — Decision** · Status · Context → Choice → Consequences.
 
 ## Product & scope
 
+**D-38 — The writer gaps are the remaining tailoring bar** · Accepted 2026-12-04
+- Context: TB.1 asked a benchmark pipeline, `outcome-first-v1`, to beat the old tailor and a direct Claude paste before anyone changed production. The writer has since become the live tailor (D-37). Two paid model-led reads were even with direct Claude. The old checklist's shared-source rule, the refusal to replace writer wording, measured pages, and the blind reads are already true of the writer.
+- Choice: Close model-led and the write-then-verify waves as candidates for the live tailor. They stay runnable as benchmarks. TB.1 is the four writer gaps in `docs/12-TAILORING-ACCEPTANCE.md`: an overstated action the check does not name, a job-relevant credential left off with no note, a page over the ceiling saved with no warning, and a left-off role with no reason. The stored match score stays unassessed. No new paid bakeoff is required to close the task.
+- Consequences: `composeResume` remains the legacy path only. The formal beta is still T13.5a.
+
 **D-37 — The writer is the tailor** · Accepted 2026-11-29
 The frozen 18-pair regression on `experiment/editorial-writer-review` had 10 writer wins, 8 ties, and no production wins. The writer also cost less and returned sooner, with fewer material errors and omissions. That is regression evidence on cases already used in development, not a guarantee that every claim is true, and not a general performance claim. `TAILOR_PIPELINE` selects the path. Unset means `writer`. `legacy` keeps the previous tailor, repair, composition, and page fit, with no code change. A leftover `WRITER_ONLY_TAILOR` does not choose either path: the process refuses to start until it is removed. An invalid `TAILOR_PIPELINE` does the same. The value is read once at startup, so a switch needs a process restart locally and a redeploy on Vercel. Open checks stay on the resume. They do not run the other pipeline.
 

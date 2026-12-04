@@ -6,7 +6,7 @@ Notes from using the live site. Add new ones under **Open**. One note per entry.
 
 **Screen:** Admin, and the tailoring checks on the experiment branches.
 **What I did:** Moved the current app onto main so the live snapshot matches this work. Admin is still the placeholder. The tailoring benchmark, the write-then-verify waves, and the acceptance checks are on `bench/write-verify` and `feat/job-questions`.
-**What felt wrong:** I have not gone back through the admin dashboard or those tailoring tests. I want that review later. When this becomes a task, admin is still Phase 20, and the boxes in `docs/12-TAILORING-ACCEPTANCE.md` stay open until someone reads the saved runs.
+**What felt wrong:** I have not gone back through the admin dashboard or those tailoring tests. I want that review later. When this becomes a task, admin is still Phase 20. The tailoring boxes were rescoped on 2026-12-04 (D-38): the writer is the live tailor, and the remaining boxes are the writer gaps in `docs/12-TAILORING-ACCEPTANCE.md`.
 
 **Screen:** Jobs. No search page exists yet. The board is the tracker.
 **What I did:** Asked for a jobs board page that searches Indeed and other job boards for roles that fit the person.

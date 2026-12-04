@@ -2392,6 +2392,10 @@ export const strings = {
           `The skill citation “${cited}” does not match a library skill. It is not added to the skills list.`,
         unsupportedNumber: (sentence: string) =>
           `“${sentence}” uses a number the cited text does not contain. It stays on the resume, and it is not confirmed.`,
+        unsupportedAction: (sentence: string) =>
+          `“${sentence}” states an action the cited text does not. It stays on the resume, and it is not confirmed.`,
+        credentialLeftOff: (name: string) =>
+          `${name} is in your library and in this posting. It is not on this resume.`,
         skillNotInRole: (sentence: string) =>
           `“${sentence}” names a skill this role’s cited text does not state. It stays on the resume, and it is not confirmed.`,
         renderMissing: (line: string) =>
@@ -2455,6 +2459,14 @@ export const strings = {
           `${title} includes a line tied to ${requirement}.`,
         omittedHeading: "Left off",
         oneOmitted: (label: string) => `${label} was not selected for this version.`,
+        leftOffUnrelated: (label: string) =>
+          `${label} was left off. Nothing in this role matches the posting.`,
+        leftOffCloser: (label: string, closer: string) =>
+          `${label} was left off. ${closer} is closer to this posting.`,
+        leftOffOverlap: (label: string) =>
+          `${label} was left off. It shares some terms with the posting, and this version still leaves it off.`,
+        leftOffKept: (label: string) =>
+          `${label} was left off this version. The library still has this role.`,
         manyOmitted: (names: string) => `${names} were not selected for this version.`,
         combinedOne: (label: string) =>
           `${label} is another record of a role already on this version. Its facts are used there.`,
