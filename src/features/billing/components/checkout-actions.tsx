@@ -24,6 +24,7 @@ export function CheckoutActions({
   showTestPreview = false,
   fill = false,
   showPlanLine = true,
+  renewalBlock = false,
 }: {
   prices: CheckoutPrices;
   foundingEligible: boolean;
@@ -33,6 +34,8 @@ export function CheckoutActions({
   fill?: boolean;
   /** The settings summary already names the plan, so it does not repeat it. */
   showPlanLine?: boolean;
+  /** Plan & billing gives the renewal explanation its own block. The upgrade dialog keeps one paragraph. */
+  renewalBlock?: boolean;
 }) {
   const router = useRouter();
   const [preview, setPreview] = useState<PricePreview>("account");
@@ -101,7 +104,17 @@ export function CheckoutActions({
           <p className="text-sm text-slate">
             {founding ? copy.foundingPrice(prices.foundingPercent) : copy.promo}
           </p>
-          <p className="text-sm text-slate">{copy.renewalNote(prices.quarterlyEquivalent)}</p>
+          {renewalBlock ? (
+            <div className="flex flex-col gap-2 border-t border-line pt-4">
+              {copy.renewalLines(prices.quarterlyEquivalent).map((line) => (
+                <p key={line} className="text-sm text-slate">
+                  {line}
+                </p>
+              ))}
+            </div>
+          ) : (
+            <p className="text-sm text-slate">{copy.renewalNote(prices.quarterlyEquivalent)}</p>
+          )}
         </>
       ) : null}
       {hasCustomer ? (

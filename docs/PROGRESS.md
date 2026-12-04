@@ -119,13 +119,13 @@ Status: `[ ]` not started · `[~]` in progress · `[x]` done
 - [x] **TR.3** Resume email
 - [x] **TR.4** Messy import opens the review
 - [x] **TR.5** Default apply-by date
-- [ ] **TR.6** Plan & billing spacing
+- [x] **TR.6** Plan & billing spacing
 - [ ] **TR.7** Start from an empty library
 - The formal beta waits until this phase is done. A linked inbox stays a note.
 
 ## Tailoring experiment (not the beta queue)
 - [ ] **TB.1** Model-led resume tailoring
-- TR.6 is the next beta task. This experiment does not change the live tailor.
+- TR.7 is the next beta task. This experiment does not change the live tailor.
 
 ## Production and launch
 - [x] **T13.4b** Separate production environment
@@ -136,6 +136,7 @@ Status: `[ ]` not started · `[~]` in progress · `[x]` done
 
 ## Notes
 
+- **2026-12-04 TR.6:** The renewal explanation is its own block under the price buttons. "2 extra" and "Up to 40 a day" sit clear of the bars. Checked signed in at desktop width and at 375px. Currency was switched to CA$ and set back to US$. The upgrade dialog still uses one paragraph.
 - **2026-12-04 TR.5:** A new job with no date starts 7 days out, and the reminder is 3 days before. Preferences set to none leaves Deadline empty. Clearing the date on a job dismisses that reminder. The checked account was set back to 7. A live analysis was not sent.
 - **2026-12-03 TR.4:** One long bullet stays on the confirmation. A bad date, a missing title, and a long bullet open the review. A title shortened to fit does too. Checked through import post-processing and the step the screen calls. A live import was not sent.
 - **2026-12-03 TR.3:** Resume email is separate from the sign-in address. Blank prints the sign-in address. A saved address is what a new tailor stores and what the PDF prints. The check address was cleared afterward. A live tailor was not sent.

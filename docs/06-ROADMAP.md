@@ -273,7 +273,7 @@ Still to look at, logged in `docs/Feedback.md` and not a task yet: come back to 
 
 ### Tailoring experiment (not the beta queue)
 
-> Added 2026-11-13. This is not the next beta task. TR.6 is next. Production `composeResume` stays the live tailor until a paid three-arm comparison says otherwise. Do not declare a winner from phrase matches or from the offline build.
+> Added 2026-11-13. This is not the next beta task. TR.7 is next. Production `composeResume` stays the live tailor until a paid three-arm comparison says otherwise. Do not declare a winner from phrase matches or from the offline build.
 
 **TB.1 Model-led resume tailoring.** The acceptance criteria are `docs/12-TAILORING-ACCEPTANCE.md`. A benchmark-only pipeline, `model-led-v1`, competes with the current tailor and a direct Claude baseline. It does not write a user's resume and does not change the production tailor. The four-case fitted comparison is evidence for those criteria. It does not close this task.
 *Accept:* every box in `docs/12-TAILORING-ACCEPTANCE.md` is met, including the P014 shared-source regression, the FERPA coverage contradiction, measured page fit, and a fair three-arm reading. No overall winner is declared from phrase matches or from P014 alone.

@@ -15,6 +15,15 @@ function joinAnd(parts: readonly string[]): string {
   return `${parts.slice(0, -1).join(", ")}, and ${parts[parts.length - 1]}`;
 }
 
+/** The settings page shows these as their own block. The upgrade dialog joins them. */
+function renewalLines(equivalent: string): readonly [string, string, string] {
+  return [
+    `${equivalent} a month on the 90-day plan, charged up front.`,
+    "That plan renews every 90 days until you cancel. Monthly renews each month.",
+    "Cancelling stops the next renewal. You keep Pro until the period you’ve paid for ends.",
+  ];
+}
+
 export const strings = {
   brand: {
     name: "RoleRefine",
@@ -218,8 +227,8 @@ export const strings = {
     },
     renewalCurrencyUnknown:
       "Renewals stay in the currency this subscription already uses.",
-    renewalNote: (equivalent: string) =>
-      `${equivalent} a month on the 90-day plan, charged up front. That plan renews every 90 days until you cancel. Monthly renews each month. Cancelling stops the next renewal. You keep Pro until the period you’ve paid for ends.`,
+    renewalLines,
+    renewalNote: (equivalent: string) => renewalLines(equivalent).join(" "),
     ofAllowance: (used: number, allowance: number) => `${used} of ${allowance}`,
     extra: (count: number) => (count === 1 ? "1 extra" : `${count} extra`),
     barAria: (label: string, period: string, count: string, extra: string | null) =>

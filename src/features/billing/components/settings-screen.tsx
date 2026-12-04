@@ -163,6 +163,7 @@ function PlanPanel({
           plan={billing.plan}
           showTestPreview={showTestPreview}
           showPlanLine={false}
+          renewalBlock
         />
       </section>
       <section
@@ -177,15 +178,19 @@ function PlanPanel({
         </div>
         <ul className="flex flex-col gap-5">
           {rows.map((row) => (
-            <li key={row.meter} className="flex flex-col gap-1.5">
+            <li key={row.meter} className="flex flex-col">
               <div className="flex items-baseline justify-between gap-3">
                 <span className="text-sm text-ink">{row.label}</span>
                 <span className="text-sm font-medium text-ink tabular-nums">{row.count}</span>
               </div>
-              {row.note ? <p className="text-xs text-slate">{row.note}</p> : null}
-              <Progress value={row.percent} aria-label={row.aria} className="h-2 bg-line" />
+              {row.note ? <p className="mt-2 text-xs text-slate">{row.note}</p> : null}
+              <Progress
+                value={row.percent}
+                aria-label={row.aria}
+                className={`h-2 bg-line ${row.note ? "mt-4" : "mt-2"}`}
+              />
               {row.bonus ? (
-                <p className="text-sm text-slate tabular-nums">{row.bonus}</p>
+                <p className="mt-4 text-sm text-slate tabular-nums">{row.bonus}</p>
               ) : null}
             </li>
           ))}
