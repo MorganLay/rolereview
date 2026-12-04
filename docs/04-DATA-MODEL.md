@@ -205,12 +205,13 @@ export const ProfileLinks = z.array(ProfileLink).max(5);
 
 URLs are trimmed and must be `http` or `https`.
 
-Profile text on `User` (the library profile dialog; email is the sign-in address and is not edited here):
+Profile text on `User` (the library profile dialog). `email` is the sign-in address. Auth keeps it current. The profile dialog and import do not write it. `resumeEmail` is the address printed on a tailored resume. A snapshot stores that printed address on `profile.email`: the resume email when one is set, otherwise the sign-in address at tailor time. An older snapshot keeps the address it was saved with.
 
 | Field | Max | Blank saves as |
 |---|---|---|
 | `fullName` | 80 | null |
 | `headline` | 120 | null |
+| `resumeEmail` | 254 | null. Must be an email address when set. Null prints the sign-in address |
 | `phone` | 40 | null |
 | `location` | 80 | null |
 | `summary` | 2,000 | null |

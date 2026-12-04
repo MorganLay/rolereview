@@ -32,7 +32,7 @@ import {
 } from "./skill-state";
 import { rememberUserWording } from "./wording-store";
 
-/** Save the library profile. Email is the sign-in address and is not written here. */
+/** Save the library profile. The sign-in address is not written here. */
 export async function updateProfile(
   input: unknown,
 ): Promise<ActionResult<{ saved: true }>> {
@@ -55,6 +55,7 @@ export async function updateProfile(
     data: {
       fullName: parsed.data.fullName,
       headline: parsed.data.headline,
+      resumeEmail: parsed.data.resumeEmail,
       phone: parsed.data.phone,
       location: parsed.data.location,
       summary: parsed.data.summary,

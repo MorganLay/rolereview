@@ -11,6 +11,7 @@ const errors = strings.library.profile.errors;
 export const PROFILE_LIMITS = {
   fullName: 80,
   headline: 120,
+  resumeEmail: 254,
   phone: 40,
   location: 80,
   summary: 2000,
@@ -57,9 +58,25 @@ function optionalText(max: number, tooLong: string) {
     .transform((value) => (value.length === 0 ? null : value));
 }
 
+/** Blank stores null, which prints the sign-in address. A value must be an email. */
+function optionalResumeEmail() {
+  return z
+    .string()
+    .trim()
+    .max(PROFILE_LIMITS.resumeEmail, { error: errors.resumeEmailLength })
+    .superRefine((value, ctx) => {
+      if (value.length === 0) return;
+      if (!z.email().safeParse(value).success) {
+        ctx.addIssue({ code: "custom", message: errors.resumeEmail });
+      }
+    })
+    .transform((value) => (value.length === 0 ? null : value));
+}
+
 export const updateProfileSchema = z.object({
   fullName: optionalText(PROFILE_LIMITS.fullName, errors.nameLength),
   headline: optionalText(PROFILE_LIMITS.headline, errors.headlineLength),
+  resumeEmail: optionalResumeEmail(),
   phone: optionalText(PROFILE_LIMITS.phone, errors.phoneLength),
   location: optionalText(PROFILE_LIMITS.location, errors.locationLength),
   summary: optionalText(PROFILE_LIMITS.summary, errors.summaryLength),

@@ -53,6 +53,7 @@ export function ProfileDialog({ profile, focusField = null, openToken = 0 }: Pro
   const [open, setOpen] = useState(false);
   const [fullName, setFullName] = useState(profile.fullName ?? "");
   const [headline, setHeadline] = useState(profile.headline ?? "");
+  const [resumeEmail, setResumeEmail] = useState(profile.resumeEmail ?? "");
   const [phone, setPhone] = useState(profile.phone ?? "");
   const [location, setLocation] = useState(profile.location ?? "");
   const [summary, setSummary] = useState(profile.summary ?? "");
@@ -65,6 +66,7 @@ export function ProfileDialog({ profile, focusField = null, openToken = 0 }: Pro
   function resetFromProfile() {
     setFullName(profile.fullName ?? "");
     setHeadline(profile.headline ?? "");
+    setResumeEmail(profile.resumeEmail ?? "");
     setPhone(profile.phone ?? "");
     setLocation(profile.location ?? "");
     setSummary(profile.summary ?? "");
@@ -116,6 +118,7 @@ export function ProfileDialog({ profile, focusField = null, openToken = 0 }: Pro
       const result = await updateProfile({
         fullName,
         headline,
+        resumeEmail,
         phone,
         location,
         summary,
@@ -194,19 +197,43 @@ export function ProfileDialog({ profile, focusField = null, openToken = 0 }: Pro
             </Field>
 
             <Field
-              id="profile-email"
-              label={copy.email}
-              hint={copy.emailHint}
+              id="profile-sign-in-email"
+              label={copy.signInEmail}
+              hint={copy.signInEmailHint}
             >
               <Input
-                id="profile-email"
+                id="profile-sign-in-email"
                 name="email"
                 type="email"
                 value={profile.email}
                 readOnly
                 disabled
                 autoComplete="email"
-                aria-describedby="profile-email-hint"
+                aria-describedby="profile-sign-in-email-hint"
+              />
+            </Field>
+
+            <Field
+              id="profile-resume-email"
+              label={copy.resumeEmail}
+              hint={copy.resumeEmailHint}
+              error={fieldMessage(fields, "resumeEmail")}
+            >
+              <Input
+                id="profile-resume-email"
+                name="resumeEmail"
+                type="email"
+                value={resumeEmail}
+                onChange={(event) => setResumeEmail(event.target.value)}
+                maxLength={PROFILE_LIMITS.resumeEmail}
+                placeholder={profile.email}
+                autoComplete="email"
+                aria-invalid={Boolean(fieldMessage(fields, "resumeEmail"))}
+                aria-describedby={
+                  fieldMessage(fields, "resumeEmail")
+                    ? "profile-resume-email-hint profile-resume-email-error"
+                    : "profile-resume-email-hint"
+                }
               />
             </Field>
 

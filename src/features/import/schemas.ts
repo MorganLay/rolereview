@@ -87,6 +87,7 @@ const commitProfileSchema = z.object({
   included: z.boolean(),
   fullName: z.string(),
   headline: z.string(),
+  resumeEmail: z.string(),
   phone: z.string(),
   location: z.string(),
   summary: z.string(),
@@ -110,7 +111,7 @@ function addIssues(
 /**
  * Review payload for `commitImport`. Checked items use the library caps.
  * Unchecked items are ignored, including a bullet still over 400 characters.
- * Email is not a field: the sign-in address is never written from a resume.
+ * `resumeEmail` is the address printed on a resume. The sign-in address is not a field.
  */
 export const commitImportSchema = z
   .object({

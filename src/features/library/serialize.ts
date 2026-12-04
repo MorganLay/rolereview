@@ -5,6 +5,7 @@
  */
 
 import { parseResumeDate } from "./dates";
+import { printedResumeEmail } from "./resume-email";
 import { ENTRY_KINDS, LibrarySnapshot } from "./schemas";
 import type { Library, LibraryEntry } from "./types";
 
@@ -56,7 +57,7 @@ export function serializeLibrary(
     profile: {
       fullName: library.profile.fullName,
       headline: library.profile.headline,
-      email: library.profile.email,
+      email: printedResumeEmail(library.profile),
       phone: library.profile.phone,
       location: library.profile.location,
       links: library.profile.links,

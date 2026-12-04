@@ -205,7 +205,12 @@ describe("tailorResume", () => {
       version: 2,
       status: "PENDING",
       templateId: "classic",
-      options: { length: 1, emphasis: "Bring forward reporting", pipeline: "legacy" },
+      options: {
+        length: 1,
+        emphasis: "Bring forward reporting",
+        pipeline: "legacy",
+        wordingWhy: "Wording was chosen automatically from your library for this posting.",
+      },
     });
     const saved = txUpdate.mock.calls[0]?.[0];
     expect(saved.where).toEqual({ id: resumeId, userId: user.id, status: "PENDING" });
@@ -487,6 +492,129 @@ describe("tailorResume", () => {
     );
     const saved = txUpdate.mock.calls[0]?.[0].data;
     expect(saved.content.entries[0].bullets[0].text).toBe("Approved report line.");
+  });
+
+  it("uses the headline, summary, and bullet saved for this job", async () => {
+    tailorPipeline.mockReturnValue("writer");
+    const source = library();
+    getLibrary.mockResolvedValue(source);
+    const headlineId = "33333333-3333-4333-8333-333333333333";
+    const summaryId = "44444444-4444-4444-8444-444444444444";
+    const variantId = "55555555-5555-4555-8555-555555555555";
+    jobFindFirst.mockResolvedValue({
+      ...readyJob(),
+      wordingChoice: {
+        headlineId,
+        summaryId,
+        bullets: [{ bulletId: "b1", variantId }],
+      },
+    });
+    wordingFindMany.mockResolvedValue([
+      { id: headlineId, kind: "HEADLINE", bulletId: null, jobId: null, text: "Reporting analyst" },
+      {
+        id: summaryId,
+        kind: "SUMMARY",
+        bulletId: null,
+        jobId: null,
+        text: "Analyst who maintains operational reports.",
+      },
+      {
+        id: variantId,
+        kind: "BULLET",
+        bulletId: "b1",
+        jobId: null,
+        text: "Approved report line.",
+        reason: "Names the reporting work.",
+      },
+    ]);
+    runStructured.mockResolvedValue({
+      ok: true,
+      data: {
+        headline: "Analyst",
+        summary: "Analyst with reporting experience.",
+        sections: [
+          {
+            ref: "E1",
+            lines: [{ id: "b1", text: "Maintained 14 reports.", sourceRefs: ["E1.B1"] }],
+          },
+        ],
+        skillRefs: ["S1"],
+      },
+    });
+
+    const result = await tailorResume({ jobId, length: 1 });
+
+    expect(result).toEqual({ ok: true, data: { resumeId } });
+    expect(txCreate.mock.calls[0]?.[0].data.options.wordingWhy).toBe(
+      "You chose the wording for this posting.",
+    );
+    const saved = txUpdate.mock.calls[0]?.[0].data;
+    expect(saved.content.headline).toBe("Reporting analyst");
+    expect(saved.content.summary.text).toBe("Analyst who maintains operational reports.");
+    expect(saved.content.entries[0].bullets[0].text).toBe("Approved report line.");
+    expect(source.profile.headline).toBe("Analyst");
+    expect(source.entries[0]?.bullets[0]?.text).toBe("Maintained 14 reports.");
+    for (const call of wordingFindMany.mock.calls) {
+      expect(call[0].where).toMatchObject({
+        userId: user.id,
+        OR: [{ jobId: null }, { jobId }],
+      });
+    }
+  });
+
+  it("keeps a rewritten line when this job has no wording choice", async () => {
+    tailorPipeline.mockReturnValue("writer");
+    const source = library();
+    getLibrary.mockResolvedValue(source);
+    const otherJobId = "66666666-6666-4666-8666-666666666666";
+    wordingFindMany.mockResolvedValue([
+      {
+        id: "55555555-5555-4555-8555-555555555555",
+        kind: "BULLET",
+        bulletId: "b1",
+        jobId: null,
+        text: "Approved report line.",
+        reason: "Names the reporting work.",
+      },
+    ]);
+    runStructured.mockResolvedValue({
+      ok: true,
+      data: {
+        headline: "Analyst",
+        summary: "Analyst with reporting experience.",
+        sections: [
+          {
+            ref: "E1",
+            lines: [
+              {
+                id: "b1",
+                text: "Maintained 14 reports for the team.",
+                sourceRefs: ["E1.B1"],
+              },
+            ],
+          },
+        ],
+        skillRefs: ["S1"],
+      },
+    });
+
+    const result = await tailorResume({ jobId, length: 1 });
+
+    expect(result).toEqual({ ok: true, data: { resumeId } });
+    expect(jobFindFirst).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { id: jobId, userId: user.id } }),
+    );
+    expect(txCreate.mock.calls[0]?.[0].data.options.wordingWhy).toBe(
+      "Wording was chosen automatically, using an approved line when it fit this posting and your library otherwise.",
+    );
+    const saved = txUpdate.mock.calls[0]?.[0].data;
+    expect(saved.content.entries[0].bullets[0].text).toBe("Maintained 14 reports for the team.");
+    expect(saved.content.headline).toBe("Analyst");
+    expect(source.entries[0]?.bullets[0]?.text).toBe("Maintained 14 reports.");
+    for (const call of wordingFindMany.mock.calls) {
+      expect(call[0].where.OR).toEqual([{ jobId: null }, { jobId }]);
+      expect(JSON.stringify(call[0].where)).not.toContain(otherJobId);
+    }
   });
 
   it("does not call the model when the library has no entries or skills", async () => {

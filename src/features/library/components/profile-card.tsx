@@ -6,6 +6,7 @@ import { strings } from "@/copy/strings";
 import { cn } from "@/lib/utils";
 
 import type { ProfileFieldId } from "../health";
+import { printedResumeEmail } from "../resume-email";
 import type { LibraryProfile } from "../types";
 import type { WordingView } from "../wording";
 import { ProfileDialog } from "./profile-dialog";
@@ -63,6 +64,10 @@ export function ProfileCard({ profile, wordings, focusField, openToken }: Profil
           ) : (
             <p className="mt-2 text-[0.8125rem] text-slate">{copy.emptyLocation}</p>
           )}
+
+          <p className="mt-1 text-[0.8125rem] leading-normal text-slate">
+            {printedResumeEmail(profile)}
+          </p>
 
           {profile.links.length > 0 ? (
             <ul className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1">

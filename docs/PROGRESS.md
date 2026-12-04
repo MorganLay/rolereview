@@ -115,8 +115,8 @@ Status: `[ ]` not started · `[~]` in progress · `[x]` done
 
 ## Phase R — Before the formal beta
 - [x] **TR.1** Grounded bullet rewrite
-- [ ] **TR.2** Choose the wording for this job
-- [ ] **TR.3** Resume email
+- [x] **TR.2** Choose the wording for this job
+- [x] **TR.3** Resume email
 - [ ] **TR.4** Messy import opens the review
 - [ ] **TR.5** Default apply-by date
 - [ ] **TR.6** Plan & billing spacing
@@ -125,7 +125,7 @@ Status: `[ ]` not started · `[~]` in progress · `[x]` done
 
 ## Tailoring experiment (not the beta queue)
 - [ ] **TB.1** Model-led resume tailoring
-- TR.2 stays the next beta task. This experiment does not change the live tailor.
+- TR.4 is the next beta task. This experiment does not change the live tailor.
 
 ## Production and launch
 - [x] **T13.4b** Separate production environment
@@ -136,7 +136,9 @@ Status: `[ ]` not started · `[~]` in progress · `[x]` done
 
 ## Notes
 
-- **2026-12-03 Wording choice:** TR.2 stays the next beta task. Tailor keeps choosing the headline, summary, and bullet wording automatically. A manual pick for one job is optional.
+- **2026-12-03 TR.3:** Resume email is separate from the sign-in address. Blank prints the sign-in address. A saved address is what a new tailor stores and what the PDF prints. The check address was cleared afterward. A live tailor was not sent.
+- **2026-12-03 TR.2:** Choose wording stays closed until opened. A saved headline, summary, and bullet stay on that job, a second job stays automatic, and Use automatic wording clears the choice. The library text was unchanged. A live tailor was not sent.
+- **2026-12-03 Wording choice:** Tailor keeps choosing the headline, summary, and bullet wording automatically. A manual pick for one job is optional.
 - **2026-11-29 Writer default:** The frozen 18-pair regression is the reason the writer is the tailor. `TAILOR_PIPELINE=legacy` keeps the previous path. The comparison folder is unchanged. PDF line breaks and the analysis `UNKNOWN` employment type were fixed after that run and are not part of its scores.
 - **2026-11-27 Held-out regression:** The ten-case run is frozen. Seven writer drafts beat production, two were ties, and P018's production analysis failed. `WRITER_ONLY_TAILOR` stays off. The production tailor is unchanged. Not a task yet.
 - **2026-11-27 Held-out comparison prepared:** The four-arm held-out run is ready and has not been sent. A review with nothing blocking is reported as "no blocking findings detected," which is not a certification. P001's food-plant attribution and P011's stored date are diagnostic misses in `benchmarks/editorial/DIAGNOSTIC-MISSES.md` and are not prompt text. Not a task yet.

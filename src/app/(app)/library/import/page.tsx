@@ -31,6 +31,7 @@ export default async function LibraryImportPage() {
         libraryHasContent={page.libraryHasContent}
         importsLeft={page.importsLeft}
         email={page.email}
+        resumeEmail={page.resumeEmail}
         roles={page.roles}
       />
     </div>

@@ -259,10 +259,13 @@ enum FeedbackKind {
 /// Profile fields double as the resume header.
 model User {
   id       String @id @db.Uuid
+  /// Sign-in address. Auth keeps this current. Profile and import do not write it.
   email    String @unique
   role     UserRole @default(USER)
 
   // Profile / resume header
+  /// Printed on tailored resumes. Null prints the sign-in address.
+  resumeEmail String?
   fullName String?
   headline String?
   phone    String?

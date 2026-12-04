@@ -11,6 +11,7 @@ import "dotenv/config";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
+import { prefillResumeEmail } from "@/features/library/resume-email";
 import { skillNameKey } from "@/features/library/skill-state";
 import { getLibrary } from "@/features/library/queries";
 import { updateProfileSchema } from "@/features/library/schemas";
@@ -329,6 +330,10 @@ async function saveExtract(
   const profileParsed = updateProfileSchema.safeParse({
     fullName: extracted.profile.fullName ?? "",
     headline: extracted.profile.headline ?? "",
+    resumeEmail: prefillResumeEmail({
+      extracted: extracted.profile.email,
+      saved: library.profile.resumeEmail ?? null,
+    }),
     phone: extracted.profile.phone ?? "",
     location: extracted.profile.location ?? "",
     summary: extracted.profile.summary ?? "",
@@ -364,6 +369,7 @@ async function saveExtract(
         data: {
           fullName: plan.profile.fullName,
           headline: plan.profile.headline,
+          resumeEmail: plan.profile.resumeEmail,
           phone: plan.profile.phone,
           location: plan.profile.location,
           summary: plan.profile.summary,

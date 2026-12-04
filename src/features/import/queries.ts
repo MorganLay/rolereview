@@ -14,6 +14,8 @@ export type ImportPageData = {
   libraryHasContent: boolean;
   importsLeft: number;
   email: string;
+  /** Saved resume email, or null when tailored resumes still use the sign-in address. */
+  resumeEmail: string | null;
   roles: ImportRoleHint[];
 };
 
@@ -25,6 +27,7 @@ export async function getImportPage(
     where: { id: user.id },
     select: {
       onboardingCompletedAt: true,
+      resumeEmail: true,
       _count: { select: { entries: true, skills: true } },
       entries: {
         orderBy: { sortOrder: "asc" },
@@ -46,6 +49,7 @@ export async function getImportPage(
     libraryHasContent: row._count.entries > 0 || row._count.skills > 0,
     importsLeft: quota.remaining,
     email: user.email,
+    resumeEmail: row.resumeEmail,
     roles: row.entries,
   };
 }

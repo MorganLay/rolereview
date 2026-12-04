@@ -20,6 +20,7 @@ export async function getLibrary(userId: string): Promise<Library | null> {
     where: { id: userId },
     select: {
       email: true,
+      resumeEmail: true,
       fullName: true,
       headline: true,
       phone: true,
@@ -67,6 +68,7 @@ export async function getLibrary(userId: string): Promise<Library | null> {
       fullName: user.fullName,
       headline: user.headline,
       email: user.email,
+      resumeEmail: user.resumeEmail,
       phone: user.phone,
       location: user.location,
       links,

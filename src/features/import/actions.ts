@@ -134,6 +134,7 @@ export async function commitImport(
           data: {
             fullName: profile.fullName,
             headline: profile.headline,
+            resumeEmail: profile.resumeEmail,
             phone: profile.phone,
             location: profile.location,
             summary: profile.summary,

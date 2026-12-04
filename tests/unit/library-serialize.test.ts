@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { prefillResumeEmail, printedResumeEmail } from "@/features/library/resume-email";
 import { serializeLibrary } from "@/features/library/serialize";
 import { ENTRY_KINDS, LibrarySnapshot } from "@/features/library/schemas";
 import type {
@@ -431,5 +432,38 @@ describe("serializeLibrary", () => {
     expect(snapshot.entries).toEqual([]);
     expect(snapshot.skills).toEqual([]);
     expect(snapshot.profile.email).toBe(profile.email);
+  });
+
+  it("prints the resume email and falls back to the sign-in address", () => {
+    const custom = serializeLibrary(
+      library({
+        profile: { ...profile, resumeEmail: "work@example.com" },
+      }),
+      TAKEN_AT,
+    );
+    expect(custom.snapshot.profile.email).toBe("work@example.com");
+    expect(custom.text).not.toContain("work@example.com");
+    expect(custom.text).not.toContain(profile.email);
+    expect(printedResumeEmail({ email: profile.email, resumeEmail: "  " })).toBe(
+      profile.email,
+    );
+  });
+});
+
+describe("prefillResumeEmail", () => {
+  it("keeps a valid address from the file, then a saved one, then blank", () => {
+    expect(
+      prefillResumeEmail({
+        extracted: " work@example.com ",
+        saved: "saved@example.com",
+      }),
+    ).toBe("work@example.com");
+    expect(
+      prefillResumeEmail({
+        extracted: "not an email",
+        saved: "saved@example.com",
+      }),
+    ).toBe("saved@example.com");
+    expect(prefillResumeEmail({ extracted: null, saved: null })).toBe("");
   });
 });

@@ -11,6 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { openUpgradeModal } from "@/components/shell/upgrade-store";
 import { strings } from "@/copy/strings";
+import { prefillResumeEmail } from "@/features/library/resume-email";
 import type { FieldErrors } from "@/lib/result";
 import { cn } from "@/lib/utils";
 
@@ -37,6 +38,7 @@ type ImportFlowProps = {
   libraryHasContent: boolean;
   importsLeft: number;
   email: string;
+  resumeEmail: string | null;
   roles: ImportRoleHint[];
 };
 
@@ -49,6 +51,7 @@ export function ImportFlow({
   libraryHasContent,
   importsLeft: importsLeftProp,
   email,
+  resumeEmail,
   roles,
 }: ImportFlowProps) {
   const router = useRouter();
@@ -129,7 +132,12 @@ export function ImportFlow({
         setBanner("nothing");
         return;
       }
-      setDraft(draftFromExtracted(result.data));
+      setDraft(
+        draftFromExtracted(result.data, {
+          extracted: result.data.profile.email,
+          saved: resumeEmail,
+        }),
+      );
       setStep(libraryHasContent ? "review" : "confirm");
     } catch {
       setStep("upload");
@@ -526,6 +534,7 @@ function draftFromExtracted(
     Awaited<ReturnType<typeof extractResume>>,
     { ok: true }
   >["data"],
+  addresses: { extracted: string | null; saved: string | null },
 ): ReviewDraft {
   return {
     profileIncluded: true,
@@ -539,7 +548,7 @@ function draftFromExtracted(
       label: link.label,
       url: link.url,
     })),
-    resumeEmail: resume.profile.email,
+    resumeEmail: prefillResumeEmail(addresses),
     entries: resume.entries.map((entry) => ({
       key: crypto.randomUUID(),
       included: true,
@@ -584,6 +593,7 @@ function toPayload(draft: ReviewDraft, libraryHasContent: boolean) {
       included: draft.profileIncluded,
       fullName: draft.fullName,
       headline: draft.headline,
+      resumeEmail: draft.resumeEmail,
       phone: draft.phone,
       location: draft.location,
       summary: draft.summary,

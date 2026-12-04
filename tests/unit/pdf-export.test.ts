@@ -113,6 +113,14 @@ describe("resumePdfModel", () => {
     ]);
   });
 
+  it("prints the snapshot email, which is the resume email", () => {
+    const snapshot = librarySnapshot();
+    snapshot.profile.email = "work@example.com";
+    const model = resumePdfModel(sample(), snapshot);
+    expect(model.contact).toBe(`Ottawa, ON ${DOT} work@example.com ${DOT} 613-555-0100`);
+    expect(resumePdfLines(model).join("\n")).toContain("work@example.com");
+  });
+
   it("drops a non-http link and an excluded summary", () => {
     const snapshot = librarySnapshot();
     snapshot.profile.links = [{ label: "Site", url: "javascript:alert(1)" }];

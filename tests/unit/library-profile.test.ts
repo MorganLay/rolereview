@@ -13,6 +13,7 @@ const errors = strings.library.profile.errors;
 const validProfile = {
   fullName: "  Morgan Lee  ",
   headline: " Product designer ",
+  resumeEmail: "",
   phone: "",
   location: "Toronto, ON",
   summary: "  Designs hiring tools.  ",
@@ -27,6 +28,7 @@ describe("updateProfileSchema", () => {
     expect(parsed).toEqual({
       fullName: "Morgan Lee",
       headline: "Product designer",
+      resumeEmail: null,
       phone: null,
       location: "Toronto, ON",
       summary: "Designs hiring tools.",
@@ -49,6 +51,44 @@ describe("updateProfileSchema", () => {
     if (!over.success) {
       expect(profileFieldErrors(over.error).summary).toEqual([
         errors.summaryLength,
+      ]);
+    }
+  });
+
+  it("keeps a resume email and turns a blank one into null", () => {
+    const kept = updateProfileSchema.parse({
+      ...validProfile,
+      resumeEmail: "  Work@Example.com ",
+    });
+    expect(kept.resumeEmail).toBe("Work@Example.com");
+
+    const cleared = updateProfileSchema.parse({
+      ...validProfile,
+      resumeEmail: "   ",
+    });
+    expect(cleared.resumeEmail).toBeNull();
+  });
+
+  it("rejects a resume email that is not an address or is over 254 characters", () => {
+    const invalid = updateProfileSchema.safeParse({
+      ...validProfile,
+      resumeEmail: "not-an-email",
+    });
+    expect(invalid.success).toBe(false);
+    if (!invalid.success) {
+      expect(profileFieldErrors(invalid.error).resumeEmail).toEqual([
+        errors.resumeEmail,
+      ]);
+    }
+
+    const over = updateProfileSchema.safeParse({
+      ...validProfile,
+      resumeEmail: `${"a".repeat(250)}@example.com`,
+    });
+    expect(over.success).toBe(false);
+    if (!over.success) {
+      expect(profileFieldErrors(over.error).resumeEmail).toEqual([
+        errors.resumeEmailLength,
       ]);
     }
   });

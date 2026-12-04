@@ -64,7 +64,7 @@ export type ReviewDraft = {
   location: string;
   summary: string;
   links: ReviewLink[];
-  resumeEmail: string | null;
+  resumeEmail: string;
   entries: ReviewEntry[];
   skills: ReviewSkill[];
   warnings: string[];
@@ -240,27 +240,22 @@ export function ReviewForm({
             onChange={(location) => setDraft((current) => ({ ...current, location }))}
           />
         </div>
-        <div className="grid gap-1.5">
-          <Label htmlFor={`${formId}-email`}>{profileCopy.email}</Label>
-          <p id={`${formId}-email-hint`} className="text-sm text-slate">
-            {profileCopy.emailHint}
+        <TextField
+          id={`${formId}-resume-email`}
+          label={profileCopy.resumeEmail}
+          hint={profileCopy.resumeEmailHintWithSignIn(email)}
+          value={draft.resumeEmail}
+          maxLength={PROFILE_LIMITS.resumeEmail}
+          autoComplete="email"
+          type="email"
+          error={fieldMessage(fields, "profile.resumeEmail")}
+          onChange={(next) => setDraft((current) => ({ ...current, resumeEmail: next }))}
+        />
+        {emailDiffers ? (
+          <p id={`${formId}-email-diff`} className="text-sm text-slate">
+            {copy.emailDiffers(resumeEmail)}
           </p>
-          <Input
-            id={`${formId}-email`}
-            value={email}
-            readOnly
-            disabled
-            autoComplete="email"
-            aria-describedby={
-              emailDiffers ? `${formId}-email-hint ${formId}-email-diff` : `${formId}-email-hint`
-            }
-          />
-          {emailDiffers ? (
-            <p id={`${formId}-email-diff`} className="text-sm text-slate">
-              {copy.emailDiffers(resumeEmail)}
-            </p>
-          ) : null}
-        </div>
+        ) : null}
         <div className="grid gap-1.5">
           <Label htmlFor={`${formId}-summary`}>{profileCopy.summary}</Label>
           <p id={`${formId}-summary-hint`} className="text-sm text-slate">
@@ -638,6 +633,7 @@ function TextField({
   hint,
   maxLength,
   autoComplete,
+  type = "text",
 }: {
   id: string;
   label: string;
@@ -647,6 +643,7 @@ function TextField({
   hint?: string;
   maxLength?: number;
   autoComplete?: string;
+  type?: "text" | "email" | "tel";
 }) {
   return (
     <div className="grid gap-1.5">
@@ -658,6 +655,7 @@ function TextField({
       ) : null}
       <Input
         id={id}
+        type={type}
         value={value}
         maxLength={maxLength}
         autoComplete={autoComplete}

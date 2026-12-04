@@ -984,8 +984,12 @@ export const strings = {
       name: "Name",
       headline: "Headline",
       headlineHint: "The line under your name.",
-      email: "Email",
-      emailHint: "This is the email you sign in with.",
+      signInEmail: "Sign-in email",
+      signInEmailHint: "Used to sign in. Saving your profile does not change it.",
+      resumeEmail: "Resume email",
+      resumeEmailHint: "Printed on tailored resumes. Leave blank to use your sign-in email.",
+      resumeEmailHintWithSignIn: (signIn: string) =>
+        `Printed on tailored resumes. Leave blank to use ${signIn}.`,
       phone: "Phone",
       location: "Location",
       links: "Links",
@@ -1036,6 +1040,8 @@ export const strings = {
         linkUrl: "Use a full address, starting with https://.",
         linkUrlLength: "Address can be at most 300 characters.",
         linksMax: "5 links is the maximum.",
+        resumeEmail: "Enter an email address.",
+        resumeEmailLength: "Email can be at most 254 characters.",
       },
     },
     entries: {
@@ -1353,7 +1359,7 @@ export const strings = {
       reviewHint:
         "Uncheck anything you don’t want in your library. An unchecked entry leaves out its bullets.",
       emailDiffers: (resumeEmail: string) =>
-        `This resume lists ${resumeEmail}. Your library keeps the email you sign in with.`,
+        `This resume lists ${resumeEmail}. Saving keeps that as the resume email. Your sign-in email is not changed.`,
       noEntries: "No entries were found.",
       entriesTitle: "Entries",
       noSkills: "No skills were found.",

@@ -22,6 +22,7 @@ function profile(
     included: true,
     fullName: "Ada Lovelace",
     headline: "Engineer",
+    resumeEmail: "",
     phone: "",
     location: "Toronto",
     summary: "",
@@ -127,15 +128,22 @@ describe("commitImportSchema", () => {
     }
   });
 
-  it("does not accept an email field on the profile", () => {
+  it("keeps a resume email and does not keep a sign-in email field", () => {
     const parsed = parse({
       ...payload(),
-      profile: { ...profile(), email: "other@example.com" } as CommitImportData["profile"],
+      profile: {
+        ...profile(),
+        resumeEmail: " work@example.com ",
+        email: "other@example.com",
+      } as CommitImportData["profile"],
     });
     expect(parsed.success).toBe(true);
-    if (parsed.success) {
-      expect("email" in parsed.data.profile).toBe(false);
-    }
+    if (!parsed.success) return;
+    expect("email" in parsed.data.profile).toBe(false);
+    const selected = selectCommitItems(parsed.data);
+    expect(selected.ok).toBe(true);
+    if (!selected.ok || !selected.profile) return;
+    expect(selected.profile.resumeEmail).toBe("work@example.com");
   });
 });
 

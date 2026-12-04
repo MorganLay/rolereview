@@ -32,7 +32,10 @@ export type LibrarySkill = {
 export type LibraryProfile = {
   fullName: string | null;
   headline: string | null;
+  /** Sign-in address. Not printed when a resume email is set. */
   email: string;
+  /** Printed on tailored resumes. Null or omitted uses the sign-in address. */
+  resumeEmail?: string | null;
   phone: string | null;
   location: string | null;
   links: ProfileLink[];
