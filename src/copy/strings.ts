@@ -744,11 +744,14 @@ export const strings = {
       later:
         "Reminder and weekly emails are not sent yet. This saves your choice.",
       marketing: "Email me product updates and launch news. Unsubscribe anytime.",
+      applyByLabel: "Apply-by default",
+      applyByHint:
+        "A new job with no date starts this many days from today. Leave it empty for no deadline. That date is when to apply by, and the reminder is still 3 days before.",
       save: "Save preferences",
       saving: "Saving…",
       saved: "Preferences saved.",
       error: "Couldn’t save preferences. Try again.",
-      invalid: "Check the timezone and try again.",
+      invalid: "Check the timezone and the apply-by default, then try again.",
     },
     data: {
       exportTitle: "Export",
@@ -1628,6 +1631,8 @@ export const strings = {
     submit: "Analyze & add job",
     deadlineLabel: "Deadline",
     deadlineHint: "Optional. A reminder is set for 3 days before.",
+    deadlineDefault: (days: number) =>
+      `Starts ${days} days from today. Change it here, or clear it on the job. A reminder is set for 3 days before.`,
     sourceLabel: "Where you found it",
     sourceNone: "Not set",
     sources: {

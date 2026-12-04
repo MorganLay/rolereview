@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  addCalendarDays,
+  calendarDateInTimeZone,
   deadlineInstant,
   formatDeadlineDate,
   planDeadlineReminder,
+  resolveApplyByDate,
 } from "@/features/jobs/dates";
 import {
   isClosedJobStatus,
@@ -65,6 +68,50 @@ describe("planDeadlineReminder", () => {
     expect(planDeadlineReminder(deadlineInstant("2026-03-01"), null)).toEqual({
       action: "dismiss",
     });
+  });
+});
+
+describe("resolveApplyByDate", () => {
+  it("adds the lead to today, and keeps a date the person entered", () => {
+    expect(
+      resolveApplyByDate({
+        supplied: null,
+        leadDays: 7,
+        today: "2026-06-15",
+      }),
+    ).toBe("2026-06-22");
+    expect(addCalendarDays("2026-01-30", 7)).toBe("2026-02-06");
+    expect(
+      resolveApplyByDate({
+        supplied: "2026-10-20",
+        leadDays: 7,
+        today: "2026-06-15",
+      }),
+    ).toBe("2026-10-20");
+  });
+
+  it("leaves the date empty when the default is none", () => {
+    expect(
+      resolveApplyByDate({
+        supplied: null,
+        leadDays: null,
+        today: "2026-06-15",
+      }),
+    ).toBeNull();
+    expect(
+      resolveApplyByDate({ supplied: null, leadDays: 0, today: "2026-06-15" }),
+    ).toBeNull();
+    expect(
+      resolveApplyByDate({ supplied: null, leadDays: 91, today: "2026-06-15" }),
+    ).toBeNull();
+  });
+
+  it("counts today in the account timezone", () => {
+    expect(
+      calendarDateInTimeZone(new Date("2026-03-01T04:30:00.000Z"), "America/Toronto"),
+    ).toBe("2026-02-28");
+    expect(addCalendarDays("2026-02-28", 7)).toBe("2026-03-07");
+    expect(addCalendarDays("2099-12-28", 7)).toBeNull();
   });
 });
 

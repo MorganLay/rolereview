@@ -5,16 +5,21 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { strings } from "@/copy/strings";
 import { updatePreferences } from "@/features/account/actions";
+import { APPLY_BY_LEAD_MAX } from "@/features/jobs/dates";
 import { timeZoneChoices, type AccountPreferences } from "@/features/account/preferences";
 
 const copy = strings.settings.preferences;
 
 export function PreferencesForm({ preferences }: { preferences: AccountPreferences }) {
   const [timezone, setTimezone] = useState(preferences.timezone);
+  const [applyBy, setApplyBy] = useState(
+    preferences.applyByLeadDays === null ? "" : String(preferences.applyByLeadDays),
+  );
   const [reminders, setReminders] = useState(preferences.emailRemindersEnabled);
   const [digest, setDigest] = useState(preferences.weeklyDigestEnabled);
   const [marketing, setMarketing] = useState(preferences.marketingConsent);
@@ -27,8 +32,11 @@ export function PreferencesForm({ preferences }: { preferences: AccountPreferenc
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setPending(true);
+    const trimmed = applyBy.trim();
+    const applyByLeadDays = trimmed.length === 0 ? null : Number(trimmed);
     const result = await updatePreferences({
       timezone,
+      applyByLeadDays,
       emailRemindersEnabled: reminders,
       weeklyDigestEnabled: digest,
       marketingConsent: marketing,
@@ -58,6 +66,23 @@ export function PreferencesForm({ preferences }: { preferences: AccountPreferenc
             </option>
           ))}
         </select>
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="apply-by">{copy.applyByLabel}</Label>
+        <Input
+          id="apply-by"
+          name="applyByLeadDays"
+          type="number"
+          inputMode="numeric"
+          min={1}
+          max={APPLY_BY_LEAD_MAX}
+          step={1}
+          value={applyBy}
+          onChange={(event) => setApplyBy(event.target.value)}
+          className="h-11 w-28"
+        />
+        <p className="text-sm text-slate">{copy.applyByHint}</p>
       </div>
 
       <div className="flex flex-col gap-3">

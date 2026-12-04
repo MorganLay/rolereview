@@ -15,6 +15,7 @@ export async function getPreferences(userId: string): Promise<AccountPreferences
     where: { id: userId },
     select: {
       timezone: true,
+      applyByLeadDays: true,
       emailRemindersEnabled: true,
       weeklyDigestEnabled: true,
       marketingConsentAt: true,
@@ -23,6 +24,7 @@ export async function getPreferences(userId: string): Promise<AccountPreferences
   if (!row) return null;
   return {
     timezone: row.timezone,
+    applyByLeadDays: row.applyByLeadDays,
     emailRemindersEnabled: row.emailRemindersEnabled,
     weeklyDigestEnabled: row.weeklyDigestEnabled,
     marketingConsent: row.marketingConsentAt !== null,

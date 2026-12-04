@@ -48,15 +48,22 @@ const NONE = "NONE";
 
 type NewJobFormProps = {
   analysesLeft: number;
+  /** `YYYY-MM-DD` from the apply-by default, or empty when that default is none. */
+  defaultDeadline: string;
+  applyByLeadDays: number | null;
 };
 
-export function NewJobForm({ analysesLeft: analysesLeftProp }: NewJobFormProps) {
+export function NewJobForm({
+  analysesLeft: analysesLeftProp,
+  defaultDeadline,
+  applyByLeadDays,
+}: NewJobFormProps) {
   const router = useRouter();
   const formId = useId();
   const [posting, setPosting] = useState("");
   const [postingTouched, setPostingTouched] = useState(false);
   const [url, setUrl] = useState("");
-  const [deadline, setDeadline] = useState("");
+  const [deadline, setDeadline] = useState(defaultDeadline);
   const [source, setSource] = useState<string>(NONE);
   const [priority, setPriority] = useState<number | null>(null);
   const [fields, setFields] = useState<FieldErrors>({});
@@ -83,14 +90,14 @@ export function NewJobForm({ analysesLeft: analysesLeftProp }: NewJobFormProps) 
     setPosting("");
     setPostingTouched(false);
     setUrl("");
-    setDeadline("");
+    setDeadline(defaultDeadline);
     setSource(NONE);
     setPriority(null);
     setFields({});
     setSubmitError(null);
     setReading(false);
     setStage(0);
-  }, []);
+  }, [defaultDeadline]);
 
   useEffect(() => {
     live.current = true;
@@ -408,7 +415,9 @@ export function NewJobForm({ analysesLeft: analysesLeftProp }: NewJobFormProps) 
               }
             />
             <p id={`${formId}-deadline-hint`} className="text-xs leading-5 text-slate">
-              {copy.deadlineHint}
+              {applyByLeadDays === null
+                ? copy.deadlineHint
+                : copy.deadlineDefault(applyByLeadDays)}
             </p>
             {deadlineError ? (
               <FieldAlert id={`${formId}-deadline-error`} message={deadlineError} />

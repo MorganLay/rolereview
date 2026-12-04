@@ -68,6 +68,7 @@ export async function updatePreferences(
     where: { id: user.id },
     data: {
       timezone: parsed.data.timezone,
+      applyByLeadDays: parsed.data.applyByLeadDays,
       emailRemindersEnabled: parsed.data.emailRemindersEnabled,
       weeklyDigestEnabled: parsed.data.weeklyDigestEnabled,
       marketingConsentAt: consent.marketingConsentAt,

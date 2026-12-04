@@ -21,6 +21,43 @@ export function isCalendarDate(value: string): boolean {
   );
 }
 
+/** Default apply-by lead when Preferences has not chosen none. */
+export const APPLY_BY_LEAD_DEFAULT = 7;
+
+/** Preferences stores a whole number of days in this range, or none. */
+export const APPLY_BY_LEAD_MAX = 90;
+
+/**
+ * The deadline to save. A date the person entered wins.
+ * Otherwise a lead of N days from `today`, or no date when the lead is none.
+ * The result is an apply-by date, not a close date read from the posting.
+ */
+export function resolveApplyByDate(input: {
+  supplied: string | null;
+  leadDays: number | null;
+  today: string;
+}): string | null {
+  if (input.supplied) return input.supplied;
+  if (
+    input.leadDays === null ||
+    !Number.isInteger(input.leadDays) ||
+    input.leadDays < 1 ||
+    input.leadDays > APPLY_BY_LEAD_MAX
+  ) {
+    return null;
+  }
+  return addCalendarDays(input.today, input.leadDays);
+}
+
+/** `YYYY-MM-DD` that many calendar days after `isoDate`, or null outside 1900–2099. */
+export function addCalendarDays(isoDate: string, days: number): string | null {
+  if (!isCalendarDate(isoDate) || !Number.isInteger(days)) return null;
+  const date = deadlineInstant(isoDate);
+  date.setUTCDate(date.getUTCDate() + days);
+  const next = formatDeadlineDate(date);
+  return isCalendarDate(next) ? next : null;
+}
+
 /** UTC midnight on a date `isCalendarDate` already accepted. */
 export function deadlineInstant(isoDate: string): Date {
   const match = DATE_RE.exec(isoDate);

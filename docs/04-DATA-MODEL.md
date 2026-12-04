@@ -34,7 +34,7 @@ All user-owned rows carry `userId` and cascade-delete with the user (feedback an
 | Remote/hybrid/onsite, full-time/contract/co-op | `Job.workMode`, `Job.employmentType` |
 | Posted salary range | `Job.salaryMin/Max/Currency/Period` |
 | How excited you are about it | `Job.priority` (1–5) |
-| Application deadline | `Job.deadline` (+ auto reminder) |
+| Application deadline | `Job.deadline` (+ auto reminder). A new job with no date uses `User.applyByLeadDays` (default 7, null means none) counted from today in `User.timezone`. |
 | Stage in the pipeline, board position | `Job.status`, `Job.boardOrder` |
 | When you applied / first heard back / closed | `Job.appliedAt`, `firstResponseAt`, `closedAt` (set automatically) |
 | Why it closed | `Job.closeReason` |
@@ -85,7 +85,7 @@ These keep the tracking data accurate without the user doing extra work. Put the
 
 | Trigger | Side effects |
 |---|---|
-| Job created | `JobEvent(CREATED)`; if `deadline` → `Reminder(DEADLINE, dueAt = deadline − 3 days, title “Deadline in 3 days: {company}”)` |
+| Job created | `JobEvent(CREATED)`; if `deadline` → `Reminder(DEADLINE, dueAt = deadline − 3 days, title “Deadline in 3 days: {company}”)`. A blank deadline is filled from `User.applyByLeadDays` before that reminder is written. A date the person entered is kept. Null lead days leave the deadline empty and write no reminder. |
 | Deadline edited | If the date changes, move each open auto `Reminder(DEADLINE)` to the new `deadline − 3 days` and refresh the title from the current company, or create that reminder when none is open. Clearing the deadline dismisses those open reminders. Completed or already dismissed reminders stay. |
 | Company edited | Each open auto `Reminder(DEADLINE)` title becomes “Deadline in 3 days: {company}”. Analysis does the same when it fills the company. |
 | Status → `APPLIED` (first time) | set `appliedAt`; `JobEvent(APPLIED)`; `Reminder(FOLLOW_UP, +7 days, autoCreated)`; if no `submittedResumeId` and a READY tailored resume exists → set it to the latest exported tailor and set that resume's `submittedAt` if it is still empty (user can change which version is the pointer; a stamped version stays frozen) |

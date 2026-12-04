@@ -20,16 +20,49 @@ describe("preferencesSchema", () => {
   it("parses a real timezone and the three switches", () => {
     const parsed = preferencesSchema.safeParse({
       timezone: "America/Toronto",
+      applyByLeadDays: 7,
       emailRemindersEnabled: false,
       weeklyDigestEnabled: true,
       marketingConsent: false,
     });
     expect(parsed.success).toBe(true);
+    if (!parsed.success) return;
+    expect(parsed.data.applyByLeadDays).toBe(7);
+  });
+
+  it("stores none as null and rejects a lead outside 1 to 90", () => {
+    const none = preferencesSchema.safeParse({
+      timezone: "America/Toronto",
+      applyByLeadDays: null,
+      emailRemindersEnabled: true,
+      weeklyDigestEnabled: true,
+      marketingConsent: false,
+    });
+    expect(none.success).toBe(true);
+    expect(
+      preferencesSchema.safeParse({
+        timezone: "America/Toronto",
+        applyByLeadDays: 0,
+        emailRemindersEnabled: true,
+        weeklyDigestEnabled: true,
+        marketingConsent: false,
+      }).success,
+    ).toBe(false);
+    expect(
+      preferencesSchema.safeParse({
+        timezone: "America/Toronto",
+        applyByLeadDays: 91,
+        emailRemindersEnabled: true,
+        weeklyDigestEnabled: true,
+        marketingConsent: false,
+      }).success,
+    ).toBe(false);
   });
 
   it("rejects an unknown timezone", () => {
     const parsed = preferencesSchema.safeParse({
       timezone: "Not/AZone",
+      applyByLeadDays: 7,
       emailRemindersEnabled: true,
       weeklyDigestEnabled: true,
       marketingConsent: false,

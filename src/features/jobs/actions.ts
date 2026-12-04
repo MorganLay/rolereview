@@ -27,9 +27,12 @@ import {
   type JobDetailColumns,
 } from "./analyze";
 import {
+  APPLY_BY_LEAD_DEFAULT,
+  calendarDateInTimeZone,
   deadlineInstant,
   deadlineReminderDue,
   planDeadlineReminder,
+  resolveApplyByDate,
 } from "./dates";
 import { boardInsertIndex, planColumnMove } from "./board-order";
 import { applyStatusChange } from "./pipeline";
@@ -69,7 +72,19 @@ export async function createJob(
   if (!quota.allowed) return fail("QUOTA_EXCEEDED");
 
   const data = parsed.data;
-  const deadline = data.deadline ? deadlineInstant(data.deadline) : null;
+  const prefs = await db.user.findFirst({
+    where: { id: user.id },
+    select: { timezone: true, applyByLeadDays: true },
+  });
+  const deadlineDate = resolveApplyByDate({
+    supplied: data.deadline,
+    leadDays: prefs ? prefs.applyByLeadDays : APPLY_BY_LEAD_DEFAULT,
+    today: calendarDateInTimeZone(
+      new Date(),
+      prefs?.timezone ?? "America/Toronto",
+    ),
+  });
+  const deadline = deadlineDate ? deadlineInstant(deadlineDate) : null;
   const jobId = await insertJob(user.id, {
     rawText: data.rawText,
     url: data.url,

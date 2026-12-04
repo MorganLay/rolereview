@@ -275,6 +275,8 @@ model User {
 
   // Preferences
   timezone              String    @default("America/Toronto") /// IANA; set from the browser on first visit
+  /// Days from today for a new job with no date. Null means no default.
+  applyByLeadDays       Int?      @default(7)
   emailRemindersEnabled Boolean   @default(true)
   weeklyDigestEnabled   Boolean   @default(true)
   marketingConsentAt    DateTime? /// CASL express consent; null = no marketing email

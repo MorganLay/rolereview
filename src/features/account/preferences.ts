@@ -4,6 +4,7 @@ export const MARKETING_CONSENT_TEXT = strings.settings.preferences.marketing;
 
 export type AccountPreferences = {
   timezone: string;
+  applyByLeadDays: number | null;
   emailRemindersEnabled: boolean;
   weeklyDigestEnabled: boolean;
   marketingConsent: boolean;

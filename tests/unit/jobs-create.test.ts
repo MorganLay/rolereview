@@ -9,7 +9,7 @@ const { checkQuota, releaseUnsavedAnalysis, runStructured, requireUserForAction,
     revalidatePath: vi.fn(),
   }));
 
-const { jobCreate, jobEventCreate, reminderCreate, reminderUpdateMany, jobUpdateMany, jobFindFirst } =
+const { jobCreate, jobEventCreate, reminderCreate, reminderUpdateMany, jobUpdateMany, jobFindFirst, userFindFirst } =
   vi.hoisted(() => ({
     jobCreate: vi.fn(),
     jobEventCreate: vi.fn(),
@@ -17,6 +17,7 @@ const { jobCreate, jobEventCreate, reminderCreate, reminderUpdateMany, jobUpdate
     reminderUpdateMany: vi.fn(),
     jobUpdateMany: vi.fn(),
     jobFindFirst: vi.fn(),
+    userFindFirst: vi.fn(),
   }));
 
 vi.mock("next/cache", () => ({
@@ -36,6 +37,7 @@ vi.mock("@/lib/db", () => ({
       findFirst: jobFindFirst,
     },
     reminder: { updateMany: reminderUpdateMany },
+    user: { findFirst: userFindFirst },
   },
 }));
 
@@ -56,6 +58,12 @@ vi.mock("@/lib/auth", () => ({
 import { strings } from "@/copy/strings";
 import { normalizeAnalyzeOutput } from "@/features/jobs/analyze";
 import { createJob, retryAnalysis } from "@/features/jobs/actions";
+import {
+  addCalendarDays,
+  calendarDateInTimeZone,
+  deadlineInstant,
+  deadlineReminderDue,
+} from "@/features/jobs/dates";
 import { deadlineReminderTitle } from "@/features/tracking/reminders";
 import type { AnalyzeOutput } from "@/lib/ai/prompts/analyze";
 
@@ -104,6 +112,10 @@ beforeEach(() => {
   reminderCreate.mockResolvedValue({ id: "reminder-1" });
   reminderUpdateMany.mockResolvedValue({ count: 1 });
   jobUpdateMany.mockResolvedValue({ count: 1 });
+  userFindFirst.mockResolvedValue({
+    timezone: "America/Toronto",
+    applyByLeadDays: 7,
+  });
 });
 
 describe("createJob", () => {
@@ -189,6 +201,18 @@ describe("createJob", () => {
     expect(jobCreate).toHaveBeenCalledTimes(1);
     expect(jobCreate.mock.calls[0]?.[0].data.rawText).toBe(rawText);
     expect(jobCreate.mock.calls[0]?.[0].data.url).toBeNull();
+    const today = calendarDateInTimeZone(new Date(), "America/Toronto");
+    const expected = addCalendarDays(today, 7);
+    expect(expected).not.toBeNull();
+    if (!expected) return;
+    const deadline = deadlineInstant(expected);
+    expect(jobCreate.mock.calls[0]?.[0].data.deadline).toEqual(deadline);
+    expect(reminderCreate).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        kind: "DEADLINE",
+        dueAt: deadlineReminderDue(deadline),
+      }),
+    });
     expect(jobUpdateMany).toHaveBeenCalledWith({
       where: { id: jobId, userId: user.id },
       data: expect.objectContaining({
@@ -200,6 +224,19 @@ describe("createJob", () => {
     });
     expect(jobUpdateMany.mock.calls[0]?.[0].data.url).toBeUndefined();
     expect(releaseUnsavedAnalysis).not.toHaveBeenCalled();
+  });
+
+  it("leaves the deadline empty when the apply-by default is none", async () => {
+    userFindFirst.mockResolvedValue({
+      timezone: "America/Toronto",
+      applyByLeadDays: null,
+    });
+    runStructured.mockResolvedValue({ ok: true, data: analyzed() });
+    const result = await createJob(input());
+
+    expect(result.ok).toBe(true);
+    expect(jobCreate.mock.calls[0]?.[0].data.deadline).toBeNull();
+    expect(reminderCreate).not.toHaveBeenCalled();
   });
 
   it("keeps markdown and fills a blank URL from the apply link", async () => {
