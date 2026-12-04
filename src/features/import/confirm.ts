@@ -53,6 +53,43 @@ type BlockingEntry = {
   bullets: readonly { included: boolean; text: string }[];
 };
 
+const importWarnings = strings.library.import.warnings;
+const dateWarningParts = importWarnings.datesUnclear("\u0000").split("\u0000");
+const dateWarningPrefix = dateWarningParts[0] ?? "";
+const dateWarningSuffix = dateWarningParts[1] ?? "";
+
+export type ImportReadStep = "confirm" | "review";
+
+/**
+ * Where an empty library goes after a read.
+ * One blank or over-long bullet stays on the confirmation.
+ * Two of those, an unclear date, a missing title, or a title shortened
+ * to fit opens the review. A library that already has content always does.
+ */
+export function importStepAfterRead(
+  libraryHasContent: boolean,
+  draft: {
+    entries: readonly BlockingEntry[];
+    warnings: readonly string[];
+  },
+): ImportReadStep {
+  if (libraryHasContent) return "review";
+  if (draft.warnings.some(isDateOrTitleProblem)) return "review";
+  if (bulletsBlockingQuickSave(draft).length >= 2) return "review";
+  return "confirm";
+}
+
+function isDateOrTitleProblem(warning: string): boolean {
+  if (warning === importWarnings.untitled || warning === importWarnings.title) {
+    return true;
+  }
+  return (
+    warning.startsWith(dateWarningPrefix) &&
+    warning.endsWith(dateWarningSuffix) &&
+    warning.length >= dateWarningPrefix.length + dateWarningSuffix.length
+  );
+}
+
 /**
  * Included bullets that `commitImport` would reject.
  * A blank bullet and a bullet over 400 characters both need a decision here.

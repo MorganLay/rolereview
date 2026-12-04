@@ -22,7 +22,7 @@ import {
   PDF_MIME,
 } from "../schemas";
 import type { ImportRoleHint } from "../commit";
-import { bulletsBlockingQuickSave } from "../confirm";
+import { bulletsBlockingQuickSave, importStepAfterRead } from "../confirm";
 import { ImportConfirm } from "./import-confirm";
 import {
   ReviewForm,
@@ -132,13 +132,12 @@ export function ImportFlow({
         setBanner("nothing");
         return;
       }
-      setDraft(
-        draftFromExtracted(result.data, {
-          extracted: result.data.profile.email,
-          saved: resumeEmail,
-        }),
-      );
-      setStep(libraryHasContent ? "review" : "confirm");
+      const next = draftFromExtracted(result.data, {
+        extracted: result.data.profile.email,
+        saved: resumeEmail,
+      });
+      setDraft(next);
+      setStep(importStepAfterRead(libraryHasContent, next));
     } catch {
       setStep("upload");
       setBanner("ai");

@@ -117,7 +117,7 @@ Status: `[ ]` not started · `[~]` in progress · `[x]` done
 - [x] **TR.1** Grounded bullet rewrite
 - [x] **TR.2** Choose the wording for this job
 - [x] **TR.3** Resume email
-- [ ] **TR.4** Messy import opens the review
+- [x] **TR.4** Messy import opens the review
 - [ ] **TR.5** Default apply-by date
 - [ ] **TR.6** Plan & billing spacing
 - [ ] **TR.7** Start from an empty library
@@ -125,7 +125,7 @@ Status: `[ ]` not started · `[~]` in progress · `[x]` done
 
 ## Tailoring experiment (not the beta queue)
 - [ ] **TB.1** Model-led resume tailoring
-- TR.4 is the next beta task. This experiment does not change the live tailor.
+- TR.5 is the next beta task. This experiment does not change the live tailor.
 
 ## Production and launch
 - [x] **T13.4b** Separate production environment
@@ -136,6 +136,7 @@ Status: `[ ]` not started · `[~]` in progress · `[x]` done
 
 ## Notes
 
+- **2026-12-03 TR.4:** One long bullet stays on the confirmation. A bad date, a missing title, and a long bullet open the review. A title shortened to fit does too. Checked through import post-processing and the step the screen calls. A live import was not sent.
 - **2026-12-03 TR.3:** Resume email is separate from the sign-in address. Blank prints the sign-in address. A saved address is what a new tailor stores and what the PDF prints. The check address was cleared afterward. A live tailor was not sent.
 - **2026-12-03 TR.2:** Choose wording stays closed until opened. A saved headline, summary, and bullet stay on that job, a second job stays automatic, and Use automatic wording clears the choice. The library text was unchanged. A live tailor was not sent.
 - **2026-12-03 Wording choice:** Tailor keeps choosing the headline, summary, and bullet wording automatically. A manual pick for one job is optional.

@@ -45,7 +45,7 @@ Empty library, no jobs.
 - Dashboard says **Dashboard** and **Your job search, at a glance.**
 - The card is **Getting started**, **Set up your job search.** The current step is **Build your library**, with **Add the work you have actually done.** The button is **Build your library**. It opens Library, which says **Your library is empty**, with **Import a resume** and **Add manually**.
 - There is no application count and no attention list.
-- Import says **Import your resume** and **Start your library from a resume. Nothing is saved until you save it to your library.** **Read resume** stays quiet until a file or enough text is there. After a resume is read, an empty library shows **Your resume has been read.** with the section counts, **Save to library**, and **Review and edit first**.
+- Import says **Import your resume** and **Start your library from a resume. Nothing is saved until you save it to your library.** **Read resume** stays quiet until a file or enough text is there. After a clean resume is read, an empty library shows **Your resume has been read.** with the section counts, **Save to library**, and **Review and edit first**. One blank or over-long bullet stays on that screen. Two or more of those bullets, an unclear date, a missing title, or a title shortened to fit opens **Review your resume** instead.
 - Jobs says **No jobs yet. Paste a job posting to accept your first job.** The empty board’s **New job** opens a blank posting. The toolbar does not add another one.
 
 This is the pass for the first-run screens. Notice whether the next action is obvious.
