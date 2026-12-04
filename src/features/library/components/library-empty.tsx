@@ -12,6 +12,7 @@ import type { AnswerOriginView } from "@/features/questions/view";
 import type { LibraryEntry, LibrarySkill } from "../types";
 import type { WordingView } from "../wording";
 import { LibrarySections } from "./library-sections";
+import { LibraryStart } from "./library-start";
 import { SkillList } from "./skill-list";
 
 type LibraryEmptyProps = {
@@ -24,7 +25,7 @@ type LibraryEmptyProps = {
 
 const copy = strings.library.empty;
 
-/** Shown when the library has no entries and no skills. Add manually reveals the editors. */
+/** Shown when the library has no entries and no skills. The guide records a role the person types. Add manually reveals the editors. */
 export function LibraryEmpty({
   entries,
   skills,
@@ -49,18 +50,23 @@ export function LibraryEmpty({
         <h2 className="text-base font-medium text-ink">{copy.title}</h2>
         <p className="text-sm text-slate">{copy.body}</p>
       </CardHeader>
-      <CardContent className="flex flex-col gap-2 sm:flex-row">
-        <Button asChild className="h-11 w-full px-4 sm:w-auto">
-          <Link href="/library/import">{strings.library.importResume}</Link>
-        </Button>
-        <Button
-          type="button"
-          variant="outline"
-          className="h-11 w-full px-4 sm:w-auto"
-          onClick={() => setManual(true)}
-        >
-          {copy.addManually}
-        </Button>
+      <CardContent className="flex flex-col gap-6">
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <Button asChild variant="outline" className="h-11 w-full px-4 sm:w-auto">
+            <Link href="/library/import">{strings.library.importResume}</Link>
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            className="h-11 w-full px-4 sm:w-auto"
+            onClick={() => setManual(true)}
+          >
+            {copy.addManually}
+          </Button>
+        </div>
+        <div className="border-t border-line pt-6">
+          <LibraryStart />
+        </div>
       </CardContent>
     </Card>
   );

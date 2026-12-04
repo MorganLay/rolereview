@@ -19,6 +19,7 @@ import {
   reorderBulletSchema,
   reorderEntrySchema,
   reorderSkillSchema,
+  startLibrarySchema,
   updateBulletSchema,
   updateEntrySchema,
   updateProfileSchema,
@@ -231,6 +232,56 @@ export async function createBullet(
   });
 
   revalidatePath("/library");
+  return ok({ id: created.id });
+}
+
+/**
+ * Save a role and the bullets the person typed, in one transaction.
+ * There is no model call. The sign-in email and the resume email are not written.
+ */
+export async function startLibrary(
+  input: unknown,
+): Promise<ActionResult<{ id: string }>> {
+  const user = await requireUserForAction();
+  if (!user) return fail("UNAUTHENTICATED");
+
+  const parsed = startLibrarySchema.safeParse(input);
+  if (!parsed.success) return fail("VALIDATION", zodFieldErrors(parsed.error));
+
+  const data = parsed.data;
+  const created = await db.$transaction(async (tx) => {
+    const max = await tx.entry.aggregate({
+      where: { userId: user.id, kind: "EXPERIENCE" },
+      _max: { sortOrder: true },
+    });
+    const entry = await tx.entry.create({
+      data: {
+        userId: user.id,
+        kind: "EXPERIENCE",
+        title: data.title,
+        organization: data.organization,
+        startDate: data.startDate,
+        endDate: data.endDate,
+        isCurrent: data.isCurrent,
+        sortOrder: (max._max.sortOrder ?? -1) + 1,
+      },
+      select: { id: true },
+    });
+    for (const [index, text] of data.bullets.entries()) {
+      await tx.bullet.create({
+        data: {
+          userId: user.id,
+          entryId: entry.id,
+          text,
+          sortOrder: index,
+        },
+      });
+    }
+    return entry;
+  });
+
+  revalidatePath("/library");
+  revalidatePath("/dashboard");
   return ok({ id: created.id });
 }
 

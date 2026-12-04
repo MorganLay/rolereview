@@ -120,22 +120,23 @@ Status: `[ ]` not started · `[~]` in progress · `[x]` done
 - [x] **TR.4** Messy import opens the review
 - [x] **TR.5** Default apply-by date
 - [x] **TR.6** Plan & billing spacing
-- [ ] **TR.7** Start from an empty library
-- The formal beta waits until this phase is done. A linked inbox stays a note.
+- [x] **TR.7** Start from an empty library
+- Phase R is done. A linked inbox stays a note.
 
 ## Tailoring experiment (not the beta queue)
 - [ ] **TB.1** Model-led resume tailoring
-- TR.7 is the next beta task. This experiment does not change the live tailor.
+- The formal beta is T13.5a. This experiment does not change the live tailor.
 
 ## Production and launch
 - [x] **T13.4b** Separate production environment
-- [ ] **T13.5a** Private beta (5–10 people) — deferred until Phase R
+- [ ] **T13.5a** Private beta (5–10 people)
 - [ ] **TQ.14** Behaviour test pass
 - [ ] **TQ.15** Fix what testers hit
 - [ ] **T13.5b** Public launch
 
 ## Notes
 
+- **2026-12-04 TR.7:** An empty library asks for a role, then a bullet the person types. Saving stores that role and does not call the model. Import and Add manually stay. The sign-in email was unchanged. Checked signed in at desktop width and at 375px. The test role was removed, and Returning was loaded afterward.
 - **2026-12-04 TR.6:** The renewal explanation is its own block under the price buttons. "2 extra" and "Up to 40 a day" sit clear of the bars. Checked signed in at desktop width and at 375px. Currency was switched to CA$ and set back to US$. The upgrade dialog still uses one paragraph.
 - **2026-12-04 TR.5:** A new job with no date starts 7 days out, and the reminder is 3 days before. Preferences set to none leaves Deadline empty. Clearing the date on a job dismisses that reminder. The checked account was set back to 7. A live analysis was not sent.
 - **2026-12-03 TR.4:** One long bullet stays on the confirmation. A bad date, a missing title, and a long bullet open the review. A title shortened to fit does too. Checked through import post-processing and the step the screen calls. A live import was not sent.

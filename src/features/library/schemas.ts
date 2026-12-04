@@ -233,6 +233,46 @@ export const createBulletSchema = z.object({
   text: bulletTextSchema,
 });
 
+/** How many bullets the empty-library guide will take in one save. */
+export const START_LIBRARY_BULLETS = 8;
+
+const startGuide = strings.library.empty.guide;
+
+/**
+ * Drop blank lines, then apply the bullet rules. A whitespace-only list
+ * fails the same way as no bullets.
+ */
+const writtenBullets = z
+  .array(z.string())
+  .transform((items) => items.filter((item) => item.trim().length > 0))
+  .pipe(
+    z
+      .array(bulletTextSchema)
+      .min(1, { error: bulletErrors.text })
+      .max(START_LIBRARY_BULLETS, { error: startGuide.bulletsMax }),
+  );
+
+const startRoleObject = z.object({
+  title: entryFormFields.title,
+  organization: entryFormFields.organization,
+  startDate: entryFormFields.startDate,
+  endDate: entryFormFields.endDate,
+  isCurrent: entryFormFields.isCurrent,
+});
+
+/** Role step of the empty-library guide. Company and dates can be blank. */
+export const startLibraryRoleSchema = finishEntryForm(startRoleObject);
+
+/**
+ * One experience role and the bullets the person typed.
+ * Unknown keys, including an email, are stripped.
+ */
+export const startLibrarySchema = finishEntryForm(
+  startRoleObject.extend({
+    bullets: writtenBullets,
+  }),
+);
+
 export const updateBulletSchema = z.object({
   id: z.uuid(),
   text: bulletTextSchema,
